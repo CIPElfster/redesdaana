@@ -71,14 +71,7 @@ footer{display:flex;flex-wrap:wrap;justify-content:space-between;align-items:cen
  </main>
  <footer>
   <span class="ocasiao" id="ocasiao"></span>
-  <div class="ctl">
-   <span class="tag" id="tag">Pré-visualização</span>
-   <button id="ant" aria-label="Dia anterior">‹</button>
-   <button id="hoje">Hoje</button>
-   <button id="seg" aria-label="Dia seguinte">›</button>
-   <button id="calb">Calendário</button>
-  </div>
- </footer>
+   </footer>
 </div>
 
 <style>
@@ -94,12 +87,6 @@ footer{display:flex;flex-wrap:wrap;justify-content:space-between;align-items:cen
 .cal .fecha{position:sticky;top:0;float:right;background:#111;border:1px solid #333;border-radius:99px;min-height:44px;padding:0 18px;cursor:pointer}
 @media(max-width:600px){.cal li{grid-template-columns:1fr 1fr}.cal .fr{grid-column:1/-1}}
 </style>
-<section class="cal" id="cal" aria-label="Calendário de frases">
- <button class="fecha" id="fecha">Fechar</button>
- <h2>Próximos 60 dias</h2>
- <p class="sub">Toca num dia para o pré-visualizar.</p>
- <ol id="lista"></ol>
-</section>
 
 <script>
 {
@@ -110,6 +97,9 @@ footer{display:flex;flex-wrap:wrap;justify-content:space-between;align-items:cen
    - FIXAS: frases para um dia concreto (ganham a tudo o resto)
      ex.: "2026-12-18": { t: "Hoje há *jantar de Natal*.", tema: "natal", ocasiao: "Jantar da equipa", elfo: "Assinado: o teu elfo pessoal." }
    ===================================================================== */
+/* modo de edição desligado */
+const MODO_EDITOR = false;
+
 const FIXAS = {
 };
 
@@ -401,7 +391,7 @@ function render(){
  icones(r,Math.floor((dt-D(2026,1,1))/DIA));
  $('ocasiao').textContent=r.ocasiao||'';
  $('pag').classList.toggle('pre',desvio!==0);
- $('tag').textContent=desvio===1?'Pré-visualização: amanhã':desvio===0?'Hoje':'Pré-visualização: '+SEMANA[dt.getUTCDay()];
+ $('tag')&&($('tag').textContent=desvio===1?'Pré-visualização: amanhã':desvio===0?'Hoje':'Pré-visualização: '+SEMANA[dt.getUTCDay()]);
  const pk=r.part+r.tema;if(pk!==partAtual){partAtual=pk;particulas(r.part)}
  ajusta();
 }
@@ -414,6 +404,7 @@ function calendario(){
 }
 
 function rota(){
+ if(!MODO_EDITOR){desvio=0;render();return}
  const h=location.hash.slice(1);
  if(h==='calendario'){calendario();$('cal').classList.add('on');return}
  $('cal').classList.remove('on');
@@ -422,14 +413,14 @@ function rota(){
 }
 
 let cliques=0,tcl;
-$('data').addEventListener('click',()=>{cliques++;clearTimeout(tcl);tcl=setTimeout(()=>cliques=0,600);if(cliques>=3){cliques=0;desvio=desvio?0:1;render()}});
-$('ant').addEventListener('click',()=>{desvio--;render()});
-$('seg').addEventListener('click',()=>{desvio++;render()});
-$('hoje').addEventListener('click',()=>{desvio=0;if(location.hash)history.replaceState(null,'',location.pathname+location.search);render()});
-$('calb').addEventListener('click',()=>{location.hash='calendario'});
-$('fecha').addEventListener('click',()=>{location.hash='';});
-$('lista').addEventListener('click',e=>{const li=e.target.closest('li');if(!li)return;desvio=+li.dataset.i;$('cal').classList.remove('on');history.replaceState(null,'',location.pathname+location.search);render()});
-addEventListener('keydown',e=>{if(!desvio&&!e.shiftKey)return;if(e.key==='ArrowRight'){desvio++;render()}if(e.key==='ArrowLeft'){desvio--;render()}});
+$('data').addEventListener('click',()=>{cliques++;clearTimeout(tcl);tcl=setTimeout(()=>cliques=0,600);if(cliques>=3&&MODO_EDITOR){cliques=0;desvio=desvio?0:1;render()}});
+$('ant')&&$('ant').addEventListener('click',()=>{desvio--;render()});
+$('seg')&&$('seg').addEventListener('click',()=>{desvio++;render()});
+$('hoje')&&$('hoje').addEventListener('click',()=>{desvio=0;if(location.hash)history.replaceState(null,'',location.pathname+location.search);render()});
+$('calb')&&$('calb').addEventListener('click',()=>{location.hash='calendario'});
+$('fecha')&&$('fecha').addEventListener('click',()=>{location.hash='';});
+$('lista')&&$('lista').addEventListener('click',e=>{const li=e.target.closest('li');if(!li)return;desvio=+li.dataset.i;$('cal').classList.remove('on');history.replaceState(null,'',location.pathname+location.search);render()});
+addEventListener('keydown',e=>{if(!MODO_EDITOR)return;if(!desvio&&!e.shiftKey)return;if(e.key==='ArrowRight'){desvio++;render()}if(e.key==='ArrowLeft'){desvio--;render()}});
 addEventListener('hashchange',rota);
 let tr;addEventListener('resize',()=>{clearTimeout(tr);tr=setTimeout(ajusta,120)});
 setInterval(()=>{if(iso(hojeLisboa())!==ultimo)render()},15000);
