@@ -1,0 +1,443 @@
+<!DOCTYPE html>
+<html lang="pt-PT">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Redes da Ana</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Archivo:wght@400;600&family=Archivo+Black&display=swap" rel="stylesheet">
+<style>
+/* Cor de destaque: CMYK 50/0/100/0 ≈ #8DC63F — troca aqui pelo código final */
+:root{--verde:#8DC63F;--bg:#000;--ink:#fff;color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+html,body{height:100%;margin:0;background:var(--bg);color:var(--ink)}
+body{font:16px/1.5 Archivo,system-ui,sans-serif;overflow:hidden}
+button{font:inherit;color:inherit}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+
+<style>
+.deco{position:fixed;inset:0;pointer-events:none;overflow:hidden;z-index:0}
+.anel{position:absolute;width:70vmin;height:70vmin;border:2px solid var(--verde);border-radius:50%;right:-26vmin;bottom:-34vmin;opacity:.55}
+.anel2{position:absolute;width:22vmin;height:22vmin;border:2px dashed rgba(255,255,255,.35);border-radius:50%;left:-8vmin;top:38%}
+.p{position:absolute;display:block}
+.p.mais{color:var(--verde);font:700 20px Archivo;animation:pisca 4s ease-in-out infinite}
+.p.ponto{width:6px;height:6px;border-radius:50%;background:#fff;opacity:.5;animation:pisca 5s ease-in-out infinite}
+.p.neve{top:-10px;width:7px;height:7px;border-radius:50%;background:#fff;opacity:.8;animation:cai linear infinite}
+.p.neve.v{background:var(--verde)}
+.p.conf{top:-14px;width:8px;height:14px;background:var(--verde);animation:cai linear infinite,roda 1.6s linear infinite}
+.p.conf.b{background:#fff}
+.p.cor{bottom:-30px;width:18px;animation:sobe linear infinite}
+@keyframes pisca{0%,100%{opacity:.15}50%{opacity:.9}}
+@keyframes cai{to{transform:translateY(110vh)}}
+@keyframes roda{to{rotate:360deg}}
+@keyframes sobe{to{transform:translateY(-115vh)}}
+</style>
+<div class="deco" aria-hidden="true"><div class="anel"></div><div class="anel2"></div><div id="parts"></div><div id="icones"></div></div>
+
+<style>
+.pag{position:relative;z-index:1;height:100dvh;display:grid;grid-template-rows:minmax(0,1fr) auto;gap:clamp(8px,2vh,24px);
+ padding:max(clamp(18px,4vw,56px),env(safe-area-inset-top)) max(clamp(18px,4vw,64px),env(safe-area-inset-right)) max(clamp(16px,3vw,40px),env(safe-area-inset-bottom)) max(clamp(18px,4vw,64px),env(safe-area-inset-left))}
+header{display:flex;justify-content:space-between;align-items:flex-start;gap:16px}
+.marca{position:relative;z-index:2;font-weight:600;font-size:15px;display:flex;align-items:center;gap:8px}
+.marca i{width:10px;height:10px;border-radius:50%;background:var(--verde);display:block}
+.ic{position:absolute;aspect-ratio:1;display:block;overflow:visible;animation:flutua 7s ease-in-out infinite}
+@keyframes flutua{50%{translate:0 -10px}}
+.ic .s{fill:none;stroke:#fff;stroke-width:5;stroke-linejoin:round;stroke-linecap:round}
+.ic .gs{fill:none;stroke:var(--verde);stroke-width:5;stroke-linejoin:round;stroke-linecap:round}
+.ic .g{fill:var(--verde)}
+main{display:flex;flex-direction:column;min-height:0}
+.data{font-size:clamp(14px,1.4vw,18px);font-weight:600;color:var(--verde);margin:0 0 .4em;cursor:default;user-select:none;width:max-content}
+.caixa{flex:1;min-height:0;display:flex;flex-direction:column;justify-content:center;align-items:center;text-align:center}
+.frase{font-family:"Archivo Black",Impact,sans-serif;font-weight:400;line-height:1.06;letter-spacing:-.01em;margin:0;text-wrap:balance;hyphens:none;overflow-wrap:normal;font-size:48px;visibility:hidden;max-width:74%}
+@media(max-width:700px){.frase{max-width:92%}}
+.frase.ok{visibility:visible}
+.assina{margin:.9em 0 0;font-size:clamp(15px,1.6vw,20px);font-weight:600;color:var(--verde)}.assina:empty{display:none}
+.hl{background:linear-gradient(transparent 52%,var(--verde) 52%,var(--verde) 90%,transparent 90%);-webkit-box-decoration-break:clone;box-decoration-break:clone;padding:0 .06em;margin:0 -.03em}
+footer{display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:10px;font-size:14px;min-height:20px}
+.ocasiao{color:var(--verde);font-weight:600}
+.ctl{display:none;gap:6px;align-items:center;flex-wrap:wrap}
+.pre .ctl{display:flex}
+.tag{background:var(--verde);color:#000;font-weight:600;padding:4px 10px;border-radius:99px;font-size:13px}
+.ctl button{background:#111;border:1px solid #333;border-radius:99px;min-height:40px;min-width:40px;padding:0 14px;cursor:pointer}
+.ctl button:hover,.ctl button:focus-visible{border-color:var(--verde);outline:none}
+</style>
+<div class="pag" id="pag">
+ <main>
+  <div class="caixa" id="caixa"><p class="data" id="data"></p><h1 class="frase" id="frase"></h1><p class="assina" id="assina"></p></div>
+ </main>
+ <footer>
+  <span class="ocasiao" id="ocasiao"></span>
+  <div class="ctl">
+   <span class="tag" id="tag">Pré-visualização</span>
+   <button id="ant" aria-label="Dia anterior">‹</button>
+   <button id="hoje">Hoje</button>
+   <button id="seg" aria-label="Dia seguinte">›</button>
+   <button id="calb">Calendário</button>
+  </div>
+ </footer>
+</div>
+
+<style>
+.cal{position:fixed;inset:0;z-index:5;background:#000;overflow:auto;display:none;padding:clamp(18px,4vw,56px)}
+.cal.on{display:block}
+.cal h2{font-family:"Archivo Black",sans-serif;font-weight:400;font-size:clamp(28px,5vw,48px);line-height:1.05;margin:0 0 6px}
+.cal .sub{opacity:.7;margin:0 0 24px}
+.cal ol{list-style:none;margin:0;padding:0;max-width:1100px}
+.cal li{display:grid;grid-template-columns:120px 110px minmax(0,1fr);gap:14px;padding:14px 0;border-top:1px solid #222;cursor:pointer}
+.cal li:hover .fr{color:var(--verde)}
+.cal .d{font-weight:600}.cal .t{color:var(--verde);font-size:14px}
+.cal .fr{font-family:"Archivo Black",sans-serif;font-size:18px;line-height:1.25}
+.cal .fecha{position:sticky;top:0;float:right;background:#111;border:1px solid #333;border-radius:99px;min-height:44px;padding:0 18px;cursor:pointer}
+@media(max-width:600px){.cal li{grid-template-columns:1fr 1fr}.cal .fr{grid-column:1/-1}}
+</style>
+<section class="cal" id="cal" aria-label="Calendário de frases">
+ <button class="fecha" id="fecha">Fechar</button>
+ <h2>Próximos 60 dias</h2>
+ <p class="sub">Toca num dia para o pré-visualizar.</p>
+ <ol id="lista"></ol>
+</section>
+
+<script>
+{
+/* =====================================================================
+   EDITAR AQUI
+   - Destaque: põe a palavra/parte entre asteriscos → *assim*
+   - {n} = dias que faltam para o Natal
+   - FIXAS: frases para um dia concreto (ganham a tudo o resto)
+     ex.: "2026-12-18": { t: "Hoje há *jantar de Natal*.", tema: "natal", ocasiao: "Jantar da equipa", elfo: "Assinado: o teu elfo pessoal." }
+   ===================================================================== */
+const FIXAS = {
+};
+
+const GERAIS = [
+ "Hoje o algoritmo acordou *do teu lado*.",
+ "Os seguidores vêm e vão. *A tua criatividade fica.*",
+ "Recrutar é como fazer scroll: *o próximo pode ser o tal*.",
+ "Sê o *post fixado* do teu próprio dia.",
+ "Café na mão, rascunho no ecrã, *publicação no ponto*.",
+ "Há candidatos lá fora à espera *do teu próximo post*.",
+ "Mais engagement do que *uma degustação grátis no corredor 4*.",
+ "O teu engagement está *mais fresco que a secção da fruta*.",
+ "Se o dia fosse um post, *já ia nos mil likes*.",
+ "Hashtag do dia: *#estásaarrasar*.",
+ "Comentários negativos? *Ocultar. Seguir em frente.*",
+ "Hoje recrutas talento. *Amanhã ele faz a loja brilhar.*",
+ "Responde às mensagens *antes que passem do prazo de validade*.",
+ "Uma vaga bem publicada *vale mais que mil promoções*.",
+ "O feed não se arruma sozinho. *Ainda bem que estás cá.*",
+ "Hoje, a missão é simples: *deixar o algoritmo nervoso*.",
+ "Stories desaparecem em 24 horas. *Os resultados ficam.*",
+ "Do rascunho ao publicado: *é contigo*.",
+ "Hoje, cada partilha *conta a dobrar*.",
+ "Carrinho cheio de ideias, *caixa rápida para publicar*.",
+ "O teu talento não precisa de *link na bio*.",
+ "Notificação importante: *estás a fazer um ótimo trabalho*.",
+ "O algoritmo muda. *O teu jeito para isto não.*",
+ "Primeiro estranha-se, depois *partilha-se*.",
+ "Quem semeia posts *colhe candidatos*.",
+ "Cada vaga preenchida é *um like da vida real*.",
+ "Hoje o teu *alcance* chega à última loja do país.",
+ "Respira fundo. *Agenda. Publica. Repete.*",
+ "Os números sobem. *O café desce.*",
+ "Fresco do dia: *ideias novas para o feed*.",
+ "Tu escreves a legenda, *o resto vem por acréscimo*.",
+ "Ninguém faz *reels de vagas* como tu.",
+ "Atrás de cada candidatura há *um post bem feito*.",
+ "Hoje és tu quem *dita a tendência*.",
+ "Menos rascunhos esquecidos, *mais publicações felizes*.",
+ "Um bom post é como pão quente: *desaparece num instante*.",
+ "Hoje o teu feed está *em promoção de boas ideias*.",
+ "Seguidores novos à vista. *Prepara o bem-vindo.*",
+ "Escreve como quem fala com *o futuro colega da loja*.",
+ "Não é sorte. *É calendário editorial bem feito.*",
+ "O segredo do engagement? *Gente real, histórias reais.*",
+ "Quem precisa de café quando tem *notificações*?",
+ "E se hoje o post viral *fosse o teu*?",
+ "Mais likes que horas extra. *Quase.*",
+ "Hoje o feed vai *levar com toda a tua energia*.",
+ "Post, partilha, *repete*.",
+ "Bom dia, *algoritmo*!",
+ "Stories por contar? *Zero.*",
+ "O algoritmo pediu-me para te dizer: *continua*.",
+ "Já viste as horas? Não, a sério, *já viste as horas?*"
+];
+/* Terças (de 4 em 4 semanas) */
+const TERCA = ["Energia de sexta, *mesmo à terça*."];
+
+const SEGUNDA = [
+ "Segunda-feira: *o algoritmo também está com sono*.",
+ "Segunda é só uma sexta *com outro filtro*.",
+ "Nova semana, *novo calendário editorial*.",
+ "Segunda-feira: *conteúdo forte, café mais forte*.",
+ "A semana começa *com um post e um café*.",
+ "Segunda-feira? *Modo rascunho ativado.*"
+];
+const SEXTA = [
+ "Sexta-feira: *agenda os posts e foge*.",
+ "Sexta-feira: *alcance máximo, stress mínimo*.",
+ "Os posts ficam agendados. *Tu ficas livre.*",
+ "Sexta-feira é o *story* da semana: curta e boa.",
+ "Sexta-feira: *feed arrumado, fim de semana merecido*."
+];
+const FIMSEMANA = [
+ "Fim de semana: *modo offline autorizado*.",
+ "Hoje o único scroll é *na esplanada*.",
+ "Até o algoritmo *tira folga ao fim de semana*.",
+ "Fim de semana: *likes só nas fotos de família*.",
+ "Hoje as notificações *podem esperar*."
+];
+const NATAL = [
+ "Este mês, o feed também *leva luzinhas*.",
+ "O Pai Natal também recruta. *Mas tu fazes melhores posts.*",
+ "Lista de desejos: *mais candidaturas, menos spam*.",
+ "O bacalhau já está de molho. *Os posts também.*",
+ "Embrulha o dia *com um bom post*.",
+ "Engagement de bolo-rei: *todos querem uma fatia*.",
+ "Este Natal, oferece *partilhas*.",
+ "Nem a fava do bolo-rei *te tira o bom humor*.",
+ "Ho ho *hashtag*.",
+ "Lojas cheias de gente. *Feed cheio de talento.*",
+ "Este Natal, a *estrela no topo* é o teu post fixado.",
+ "As renas têm GPS. *Tu tens o algoritmo.*"
+];
+
+/* 21 a 23 de dezembro (contagem decrescente) */
+const NATAL_SEMANA = [
+ "Faltam *{n} dias* para o Natal. Os posts não se agendam sozinhos.",
+ "Faltam *{n} dias* e o teu feed já está mais bonito que a árvore.",
+ "*{n} dias* para o Natal. Já embrulhaste o calendário editorial?"
+];
+
+/* Assinaturas do elfo (aparecem raramente, por baixo da frase) */
+const ELFO = [
+ "Assinado: o teu elfo pessoal.",
+ "O teu elfo pessoal anda de olho no teu feed. E aprova.",
+ "Recado do teu elfo pessoal: hoje vai correr bem."
+];
+const ELFO_NATAL = "O teu elfo pessoal deseja-te um feliz Natal.";
+
+/* Datas fixas (MM-DD) */
+const DATAS = {
+ "01-01":{t:"Ano novo, *feed novo*. Bora!",tema:"anonovo",ocasiao:"Ano Novo"},
+ "01-06":{t:"Dia de Reis: *o teu feed merece coroa*.",tema:"reis",ocasiao:"Dia de Reis"},
+ "02-14":{t:"Dia dos Namorados: *o match perfeito* entre vaga e candidato.",tema:"amor",ocasiao:"Dia dos Namorados"},
+ "03-08":{t:"Dia da Mulher: *hoje o destaque é todo vosso*.",tema:"flor",ocasiao:"Dia Internacional da Mulher"},
+ "03-19":{t:"Dia do Pai: *até os pais dão like* aos teus posts.",tema:"geral",ocasiao:"Dia do Pai"},
+ "04-01":{t:"Dia das mentiras: *este post é verdade, estás a arrasar*.",tema:"geral",ocasiao:"Dia das Mentiras"},
+ "04-25":{t:"25 de Abril: *liberdade para publicar*, sempre.",tema:"cravo",ocasiao:"Dia da Liberdade"},
+ "05-01":{t:"Dia do Trabalhador: *hoje o descanso também é conteúdo*.",tema:"geral",ocasiao:"Dia do Trabalhador"},
+ "06-10":{t:"Dia de Portugal: *o teu feed é património nacional*.",tema:"estrela",ocasiao:"Dia de Portugal"},
+ "06-12":{t:"Noite de Santo António: *mais partilhas que sardinhas no pão*.",tema:"santos",ocasiao:"Santos Populares"},
+ "06-13":{t:"Santo António, *casamenteiro de vagas e candidatos*.",tema:"santos",ocasiao:"Santo António"},
+ "06-23":{t:"Noite de São João: *martelinho nos comentários maus*.",tema:"santos",ocasiao:"Santos Populares"},
+ "06-24":{t:"São João: *dá um martelinho no algoritmo*.",tema:"santos",ocasiao:"São João"},
+ "06-29":{t:"São Pedro: *as chaves do engagement são tuas*.",tema:"santos",ocasiao:"São Pedro"},
+ "06-30":{t:"Dia Mundial das Redes Sociais: *hoje a estrela és tu*.",tema:"arroba",ocasiao:"Dia Mundial das Redes Sociais"},
+ "08-15":{t:"15 de agosto: *até os stories vão à praia*.",tema:"sol",ocasiao:"Feriado"},
+ "10-05":{t:"Implantação da República: *o teu feed, as tuas regras*.",tema:"estrela",ocasiao:"Implantação da República"},
+ "10-31":{t:"Halloween: *o único susto é um post sem legenda*.",tema:"abobora",ocasiao:"Halloween"},
+ "11-01":{t:"Pão-por-Deus: *hoje pede-se likes de porta em porta*.",tema:"geral",ocasiao:"Dia de Todos-os-Santos"},
+ "11-11":{t:"São Martinho: *castanhas quentes, posts ainda mais*.",tema:"castanha",ocasiao:"São Martinho"},
+ "12-01":{t:"*Restaura o feed*: começa a contagem para o Natal.",tema:"natal",ocasiao:"Restauração da Independência"},
+ "12-08":{t:"Feriado *imaculado*, feed também.",tema:"natal",ocasiao:"Imaculada Conceição"},
+ "12-24":{t:"Consoada: *desliga as notificações, liga a família*.",tema:"natal",ocasiao:"Véspera de Natal"},
+ "12-25":{t:"Feliz Natal! *Hoje o engagement é à mesa.*",tema:"natal",ocasiao:"Natal"},
+ "12-26":{t:"Hoje há *roupa velha*. E repost também conta.",tema:"natal",ocasiao:"Dia a seguir ao Natal"},
+ "12-31":{t:"Último post do ano: *fecha com chave de ouro*.",tema:"anonovo",ocasiao:"Passagem de Ano"}
+};
+
+/* Datas móveis (calculadas todos os anos) */
+const MOVEIS = {
+ carnaval:{t:"É Carnaval, *ninguém leva a mal* um post divertido.",tema:"mascara",ocasiao:"Carnaval"},
+ sextaSanta:{t:"Sexta-feira Santa: *bacalhau no prato, posts agendados*.",tema:"peixe",ocasiao:"Sexta-feira Santa"},
+ pascoa:{t:"Páscoa: *o folar está bom, o teu feed está melhor*.",tema:"ovo",ocasiao:"Páscoa"},
+ mae:{t:"Dia da Mãe: *até a tua mãe partilha os teus posts*.",tema:"flor",ocasiao:"Dia da Mãe"},
+ corpoDeus:{t:"Feriado: *feed em piloto automático*.",tema:"geral",ocasiao:"Corpo de Deus"},
+ blackFriday:{t:"Black Friday: *zero desconto no teu talento*.",tema:"etiqueta",ocasiao:"Black Friday"},
+ sexta13:{t:"Sexta-feira 13: *azar só de quem não te segue*.",tema:"trevo",ocasiao:"Sexta-feira 13"}
+};
+
+/* Ícones e decoração por tema */
+const TEMAS = {
+ geral:{part:"pontos"}, natal:{icone:"arvore",part:"neve"}, anonovo:{icone:"fogo",part:"confetes"},
+ reis:{icone:"coroa",part:"pontos"}, amor:{icone:"coracao",part:"coracoes"}, flor:{icone:"flor",part:"pontos"},
+ cravo:{icone:"cravo",part:"pontos"}, estrela:{icone:"estrela",part:"pontos"}, santos:{icone:"manjerico",part:"confetes"},
+ arroba:{icone:"arroba",part:"coracoes"}, sol:{icone:"sol",part:"pontos"}, abobora:{icone:"abobora",part:"pontos"},
+ castanha:{icone:"castanha",part:"pontos"}, mascara:{icone:"mascara",part:"confetes"}, peixe:{icone:"peixe",part:"pontos"},
+ ovo:{icone:"ovo",part:"pontos"}, etiqueta:{icone:"etiqueta",part:"pontos"}, trevo:{icone:"trevo",part:"pontos"}
+};
+/* Ícones extra espalhados por tema (o primeiro é o principal) */
+const CONJUNTOS = { natal:["arvore","presente","estrela"], anonovo:["fogo","estrela","fogo"], amor:["coracao","balaoCoracao","coracao"], santos:["manjerico","peixe","coracao"] };
+const ICONES_GERAIS = ["balaoCoracao","comentario","partilha","sino","carrinho","seguidores"];
+/* ===================================================================== */
+
+const bubble='<path class="s" d="M22 16h76a12 12 0 0 1 12 12v46a12 12 0 0 1-12 12H54l-22 20V86H22a12 12 0 0 1-12-12V28a12 12 0 0 1 12-12z"/>';
+const ICONES = {
+ balaoCoracao: bubble+'<path class="g" d="M60 74C44 64 38 56 38 48a11 11 0 0 1 22-5a11 11 0 0 1 22 5c0 8-6 16-22 26z"/>',
+ comentario: bubble+'<circle class="g" cx="38" cy="51" r="7"/><circle class="g" cx="60" cy="51" r="7"/><circle class="g" cx="82" cy="51" r="7"/>',
+ partilha:'<path class="s" d="M34 60L86 28M34 60l52 32"/><circle class="g" cx="86" cy="26" r="14"/><circle class="g" cx="32" cy="60" r="14"/><circle class="g" cx="86" cy="94" r="14"/>',
+ sino:'<path class="s" d="M60 20c-18 0-28 14-28 30v18l-10 14h76L88 68V50c0-16-10-30-28-30z"/><path class="s" d="M50 94a10 10 0 0 0 20 0"/><circle class="g" cx="90" cy="26" r="14"/>',
+ carrinho:'<path class="s" d="M8 20h16l14 54h56l12-38H30"/><circle class="s" cx="46" cy="94" r="8"/><circle class="s" cx="86" cy="94" r="8"/><path class="g" d="M66 66C56 60 51 55 51 50a7.5 7.5 0 0 1 15-3a7.5 7.5 0 0 1 15 3c0 5-5 10-15 16z"/>',
+ seguidores:'<circle class="s" cx="46" cy="40" r="18"/><path class="s" d="M12 104c0-20 15-34 34-34s34 14 34 34"/><path class="gs" d="M96 34v32M80 50h32"/>',
+ presente:'<rect class="s" x="16" y="48" width="88" height="60" rx="4"/><rect class="s" x="10" y="32" width="100" height="18" rx="4"/><path class="gs" d="M60 32v76"/><path class="g" d="M60 32c-8-20-30-22-30-10s22 10 30 10zM60 32c8-20 30-22 30-10s-22 10-30 10z"/>',
+ arvore:'<path class="s" d="M60 14l28 38H74l24 36H22l24-36H32z"/><path class="s" d="M52 88v18h16V88"/><circle class="g" cx="60" cy="12" r="9"/><circle class="g" cx="50" cy="66" r="6"/><circle class="g" cx="72" cy="74" r="6"/><circle class="g" cx="62" cy="44" r="5"/>',
+ fogo:'<path class="gs" d="M60 14v22M60 78v22M18 56h22M80 56h22"/><path class="s" d="M30 26l14 14M76 72l14 14M90 26L76 40M44 72L30 86"/><circle class="g" cx="60" cy="57" r="9"/><circle class="g" cx="98" cy="100" r="4"/><circle class="g" cx="18" cy="16" r="4"/>',
+ coroa:'<path class="s" d="M16 90V40l23 21 21-32 21 32 23-21v50z"/><circle class="g" cx="39" cy="76" r="7"/><circle class="g" cx="60" cy="76" r="7"/><circle class="g" cx="81" cy="76" r="7"/>',
+ coracao:'<path class="g" d="M60 104C28 84 12 66 12 46a24 24 0 0 1 48-10a24 24 0 0 1 48 10c0 20-16 38-48 58z"/><path class="s" d="M100 4v16M92 12h16"/>',
+ flor:'<circle class="s" cx="60" cy="28" r="17"/><circle class="s" cx="90" cy="50" r="17"/><circle class="s" cx="79" cy="86" r="17"/><circle class="s" cx="41" cy="86" r="17"/><circle class="s" cx="30" cy="50" r="17"/><circle class="g" cx="60" cy="60" r="15"/>',
+ cravo:'<path class="gs" d="M60 64v48M60 96c-14-2-22-10-24-22"/><path class="s" d="M32 46l8-26 10 14 10-22 10 22 10-14 8 26c-6 10-16 16-28 16S38 56 32 46z"/><path class="g" d="M50 60h20l-4 12H54z"/>',
+ estrela:'<path class="g" d="M60 8l14 36 38 2-30 24 10 38-32-21-32 21 10-38L8 46l38-2z"/>',
+ manjerico:'<path class="s" d="M34 72h52l-7 38H41z"/><circle class="g" cx="60" cy="46" r="24"/><circle class="g" cx="40" cy="58" r="15"/><circle class="g" cx="80" cy="58" r="15"/><path class="s" d="M94 66V18h20v16H94"/>',
+ arroba:'<circle class="s" cx="60" cy="60" r="50"/><text x="60" y="84" text-anchor="middle" font-family="Archivo Black,sans-serif" font-size="70" fill="var(--verde)">@</text>',
+ sol:'<circle class="g" cx="60" cy="60" r="24"/><path class="s" d="M60 8v16M60 96v16M8 60h16M96 60h16M23 23l11 11M86 86l11 11M97 23L86 34M34 86L23 97"/>',
+ abobora:'<rect class="g" x="54" y="14" width="12" height="18" rx="3"/><ellipse class="s" cx="60" cy="70" rx="46" ry="36"/><path class="g" d="M36 64l11-14 11 14zM62 64l11-14 11 14z"/><path class="gs" d="M38 84q22 16 44 0"/>',
+ castanha:'<path class="s" d="M60 40c22 0 42 22 42 44 0 16-18 26-42 26S18 100 18 84c0-22 20-44 42-44z"/><ellipse class="g" cx="60" cy="96" rx="36" ry="9"/><path class="gs" d="M42 28c-6-6 6-10 0-18M60 28c-6-6 6-10 0-18M78 28c-6-6 6-10 0-18"/>',
+ mascara:'<path class="s" d="M8 48c16-12 36-12 52 0 16-12 36-12 52 0-2 26-14 38-31 38-10 0-17-8-21-14-4 6-11 14-21 14C22 86 10 74 8 48z"/><ellipse class="g" cx="36" cy="60" rx="11" ry="7"/><ellipse class="g" cx="84" cy="60" rx="11" ry="7"/>',
+ peixe:'<path class="s" d="M10 60c22-28 58-30 80 0-22 30-58 28-80 0z"/><path class="s" d="M90 60l20-20v40z"/><circle class="g" cx="34" cy="56" r="6"/><path class="gs" d="M54 46q9 14 0 28M68 46q9 14 0 28"/>',
+ ovo:'<ellipse class="s" cx="60" cy="62" rx="36" ry="46"/><path class="gs" d="M26 62l8-9 9 9 9-9 8 9 9-9 8 9 9-9 8 9"/><circle class="g" cx="48" cy="38" r="5"/><circle class="g" cx="70" cy="86" r="5"/><circle class="g" cx="76" cy="36" r="4"/>',
+ etiqueta:'<path class="s" d="M60 12h44v44L58 102 14 58z"/><circle class="g" cx="86" cy="30" r="7"/><text x="56" y="74" text-anchor="middle" font-family="Archivo Black,sans-serif" font-size="34" fill="var(--verde)" transform="rotate(-45 56 64)">%</text>',
+ trevo:'<circle class="g" cx="46" cy="40" r="17"/><circle class="g" cx="74" cy="40" r="17"/><circle class="g" cx="46" cy="66" r="17"/><circle class="g" cx="74" cy="66" r="17"/><path class="s" d="M60 66q8 26 26 44"/>'
+};
+
+const $=id=>document.getElementById(id);
+const DIA=864e5;
+const D=(y,m,d)=>new Date(Date.UTC(y,m-1,d));
+const iso=dt=>dt.toISOString().slice(0,10);
+const add=(dt,n)=>new Date(dt.getTime()+n*DIA);
+const fmt=dt=>iso(dt).split('-').reverse().join('/');
+const SEMANA=["domingo","segunda","terça","quarta","quinta","sexta","sábado"];
+const hojeLisboa=()=>{const [y,m,d]=new Intl.DateTimeFormat('en-CA',{timeZone:'Europe/Lisbon',year:'numeric',month:'2-digit',day:'2-digit'}).format(new Date()).split('-').map(Number);return D(y,m,d)};
+
+function pascoa(y){const a=y%19,b=Math.floor(y/100),c=y%100,d=Math.floor(b/4),e=b%4,f=Math.floor((b+8)/25),g=Math.floor((b-f+1)/3),h=(19*a+b-d-g+15)%30,i=Math.floor(c/4),k=c%4,l=(32+2*e+2*i-h-k)%7,m=Math.floor((a+11*h+22*l)/451),mo=Math.floor((h+l-7*m+114)/31),da=((h+l-7*m+114)%31)+1;return D(y,mo,da)}
+const cache={};
+function moveis(y){
+ if(cache[y])return cache[y];
+ const p=pascoa(y),o={};
+ o[iso(add(p,-47))]="carnaval";o[iso(add(p,-2))]="sextaSanta";o[iso(p)]="pascoa";o[iso(add(p,60))]="corpoDeus";
+ let m=D(y,5,1);while(m.getUTCDay()!==0)m=add(m,1);o[iso(m)]="mae";
+ let t=D(y,11,1);while(t.getUTCDay()!==4)t=add(t,1);o[iso(add(t,22))]="blackFriday";
+ return cache[y]=o;
+}
+
+function escolhe(dt){
+ const k=iso(dt),y=dt.getUTCFullYear(),md=k.slice(5),wd=dt.getUTCDay();
+ const n=Math.floor((dt-D(2026,1,1))/DIA),semana=Math.floor(n/7);
+ const pos=(a,i)=>a[((i%a.length)+a.length)%a.length];
+ let r;
+ if(FIXAS[k])r={...FIXAS[k]};
+ else if(moveis(y)[k])r={...MOVEIS[moveis(y)[k]]};
+ else if(DATAS[md])r={...DATAS[md]};
+ else if(wd===5&&dt.getUTCDate()===13)r={...MOVEIS.sexta13};
+ else if(dt.getUTCMonth()===11&&dt.getUTCDate()>=21&&dt.getUTCDate()<=23)r={t:pos(NATAL_SEMANA,n),tema:"natal",ocasiao:""};
+ else if(dt.getUTCMonth()===11&&dt.getUTCDate()<=20)r={t:pos(NATAL,n),tema:"natal",ocasiao:""};
+ else if(wd===2&&semana%4===0)r={t:pos(TERCA,semana),tema:"geral"};
+ else if(wd===1)r={t:pos(SEGUNDA,semana),tema:"geral"};
+ else if(wd===5)r={t:pos(SEXTA,semana),tema:"geral"};
+ else if(wd===0||wd===6)r={t:pos(FIMSEMANA,n),tema:"geral"};
+ else r={t:pos(GERAIS,n),tema:"geral"};
+ r.tema=TEMAS[r.tema]?r.tema:"geral";
+ const nat=Math.round((D(y,12,25)-dt)/DIA);
+ r.t=r.t.replace(/\{n\}/g,nat);
+ if(dt.getUTCMonth()===11&&nat>0&&nat<=4&&dt.getUTCDate()!==24)r.ocasiao=nat===1?"Falta 1 dia para o Natal":"Faltam "+nat+" dias para o Natal";
+ if(r.elfo===undefined){
+  if(md==="12-24"||md==="12-25")r.elfo=ELFO_NATAL;
+  else if(n%29===8)r.elfo=dt.getUTCMonth()===11?ELFO_NATAL:pos(ELFO,Math.floor(n/29));
+  else r.elfo="";
+ }
+ r.icone=TEMAS[r.tema].icone||pos(ICONES_GERAIS,n);
+ r.part=TEMAS[r.tema].part;
+ return r;
+}
+
+const esc=s=>s.replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const marca=s=>esc(s).replace(/\*(.+?)\*/g,'<span class="hl">$1</span>');
+
+function particulas(tipo){
+ const rnd=(a,b)=>a+Math.random()*(b-a);let h='';
+ if(tipo==="neve")for(let i=0;i<40;i++)h+=`<span class="p neve${i%4?'':' v'}" style="left:${rnd(0,100)}%;animation-duration:${rnd(8,18)}s;animation-delay:-${rnd(0,18)}s;transform:scale(${rnd(.5,1.3)})"></span>`;
+ else if(tipo==="confetes")for(let i=0;i<34;i++)h+=`<span class="p conf${i%3?'':' b'}" style="left:${rnd(0,100)}%;animation-duration:${rnd(7,14)}s,${rnd(1,3)}s;animation-delay:-${rnd(0,14)}s"></span>`;
+ else if(tipo==="coracoes")for(let i=0;i<16;i++)h+=`<svg class="p cor" viewBox="0 0 20 18" style="left:${rnd(0,100)}%;animation-duration:${rnd(10,20)}s;animation-delay:-${rnd(0,20)}s;opacity:${rnd(.3,.9)}"><path fill="${i%3?'var(--verde)':'#fff'}" d="M10 18C4 14 0 10 0 6a5 5 0 0 1 10-2a5 5 0 0 1 10 2c0 4-4 8-10 12z"/></svg>`;
+ else for(let i=0;i<16;i++)h+=i%2?`<span class="p mais" style="left:${rnd(2,96)}%;top:${rnd(2,96)}%;animation-delay:-${rnd(0,4)}s">+</span>`:`<span class="p ponto" style="left:${rnd(2,96)}%;top:${rnd(2,96)}%;animation-delay:-${rnd(0,5)}s"></span>`;
+ $('parts').innerHTML=h;
+}
+
+function semente(a){return()=>{a|=0;a=a+0x6D2B79F5|0;let t=Math.imul(a^a>>>15,1|a);t=t+Math.imul(t^t>>>7,61|t)^t;return((t^t>>>14)>>>0)/4294967296}}
+const CANTOS=[{top:'-2%',right:'-3%'},{bottom:'-2%',left:'-4%'},{bottom:'1%',right:'-2%'},{top:'1%',left:'-3%'}];
+function icones(r,n){
+ const rnd=semente(n*7919+3),pool=CONJUNTOS[r.tema]||[r.icone,...ICONES_GERAIS.filter(x=>x!==r.icone)];
+ const ordem=[0,1,2,3].sort(()=>rnd()-.5);
+ const lista=[r.icone,pool[1+Math.floor(rnd()*(pool.length-1))]||r.icone,pool[1+Math.floor(rnd()*(pool.length-1))]||r.icone];
+ $('icones').innerHTML=lista.map((ic,i)=>{
+  const c=CANTOS[ordem[i]],tam=i===0?'clamp(110px,26vmin,300px)':'clamp(60px,14vmin,160px)';
+  const pos=Object.entries(c).map(([k,v])=>k+':'+v).join(';');
+  return `<svg class="ic" viewBox="0 0 120 120" style="${pos};width:${tam};rotate:${Math.round(rnd()*50-25)}deg;animation-delay:-${(rnd()*7).toFixed(1)}s">${ICONES[ic]||ICONES.balaoCoracao}</svg>`}).join('');
+}
+
+function ajusta(){
+ const f=$('frase'),c=$('caixa');
+ let lo=14,hi=260;const dh=$('data').offsetHeight+$('assina').offsetHeight+30;
+ for(let i=0;i<14;i++){const m=(lo+hi)/2;f.style.fontSize=m+'px';(f.scrollHeight+dh<=c.clientHeight*(innerWidth<700?.64:.74)&&f.scrollWidth<=f.clientWidth+1)?lo=m:hi=m}
+ /* afasta a frase dos ícones: reduz um pouco se houver muita sobreposição */
+ const ics=[...document.querySelectorAll('.ic')];
+ for(let k=0;k<14;k++){
+  const a=f.getBoundingClientRect(),b=$('data').getBoundingClientRect();
+  const toca=ics.some(ic=>{const q=ic.getBoundingClientRect();return [a,b].some(t=>{const w=Math.min(t.right,q.right)-Math.max(t.left,q.left),h=Math.min(t.bottom,q.bottom)-Math.max(t.top,q.top);return w>0&&h>0&&w*h>q.width*q.height*.03})});
+  if(!toca)break;lo*=.93;f.style.fontSize=lo+'px';
+ }
+ f.classList.add('ok');
+}
+
+let desvio=0,ultimo='',partAtual='';
+function render(){
+ const base=hojeLisboa();ultimo=iso(base);
+ const dt=add(base,desvio),r=escolhe(dt);
+ $('data').textContent=fmt(dt);
+ $('frase').innerHTML=marca(r.t);
+ $('assina').textContent=r.elfo||'';
+ icones(r,Math.floor((dt-D(2026,1,1))/DIA));
+ $('ocasiao').textContent=r.ocasiao||'';
+ $('pag').classList.toggle('pre',desvio!==0);
+ $('tag').textContent=desvio===1?'Pré-visualização: amanhã':desvio===0?'Hoje':'Pré-visualização: '+SEMANA[dt.getUTCDay()];
+ const pk=r.part+r.tema;if(pk!==partAtual){partAtual=pk;particulas(r.part)}
+ ajusta();
+}
+
+function calendario(){
+ const base=hojeLisboa();let h='';
+ for(let i=0;i<60;i++){const dt=add(base,i),r=escolhe(dt);
+  h+=`<li data-i="${i}"><span class="d">${fmt(dt)}<br><small>${i===0?'hoje':i===1?'amanhã':SEMANA[dt.getUTCDay()]}</small></span><span class="t">${esc(r.ocasiao||r.tema)}</span><span class="fr">${marca(r.t)}${r.elfo?'<br><small style="color:var(--verde);font-family:Archivo">'+esc(r.elfo)+'</small>':''}</span></li>`}
+ $('lista').innerHTML=h;
+}
+
+function rota(){
+ const h=location.hash.slice(1);
+ if(h==='calendario'){calendario();$('cal').classList.add('on');return}
+ $('cal').classList.remove('on');
+ if(h==='amanha')desvio=1;
+ render();
+}
+
+let cliques=0,tcl;
+$('data').addEventListener('click',()=>{cliques++;clearTimeout(tcl);tcl=setTimeout(()=>cliques=0,600);if(cliques>=3){cliques=0;desvio=desvio?0:1;render()}});
+$('ant').addEventListener('click',()=>{desvio--;render()});
+$('seg').addEventListener('click',()=>{desvio++;render()});
+$('hoje').addEventListener('click',()=>{desvio=0;if(location.hash)history.replaceState(null,'',location.pathname+location.search);render()});
+$('calb').addEventListener('click',()=>{location.hash='calendario'});
+$('fecha').addEventListener('click',()=>{location.hash='';});
+$('lista').addEventListener('click',e=>{const li=e.target.closest('li');if(!li)return;desvio=+li.dataset.i;$('cal').classList.remove('on');history.replaceState(null,'',location.pathname+location.search);render()});
+addEventListener('keydown',e=>{if(!desvio&&!e.shiftKey)return;if(e.key==='ArrowRight'){desvio++;render()}if(e.key==='ArrowLeft'){desvio--;render()}});
+addEventListener('hashchange',rota);
+let tr;addEventListener('resize',()=>{clearTimeout(tr);tr=setTimeout(ajusta,120)});
+setInterval(()=>{if(iso(hojeLisboa())!==ultimo)render()},15000);
+document.addEventListener('visibilitychange',()=>{if(!document.hidden&&iso(hojeLisboa())!==ultimo)render()});
+
+rota();
+if(document.fonts)document.fonts.ready.then(ajusta);
+}
+</script>
+</body>
+</html>
