@@ -57,7 +57,13 @@ main{display:flex;flex-direction:column;min-height:0}
 .frase.ok{visibility:visible}
 .assina{margin:.9em 0 0;font-size:clamp(15px,1.6vw,20px);font-weight:600;color:var(--verde)}.assina:empty{display:none}
 .hl{background:linear-gradient(transparent 52%,var(--verde) 52%,var(--verde) 90%,transparent 90%);-webkit-box-decoration-break:clone;box-decoration-break:clone;padding:0 .06em;margin:0 -.03em}
-footer{display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:10px;font-size:14px;min-height:20px}
+footer{display:flex;flex-direction:column;align-items:center;text-align:center;gap:6px;font-size:14px;min-height:20px}
+.ocasiao:empty{display:none}
+.nav{display:flex;gap:18px;justify-content:center}
+.nav{margin-bottom:clamp(10px,2.5vh,24px)}
+.nav button{background:none;border:0;color:var(--verde);font:600 14px Archivo,sans-serif;text-decoration:underline;text-underline-offset:3px;padding:8px 4px;cursor:pointer}
+.nav button:hover,.nav button:focus-visible{color:#fff;outline:none}
+.nav button[hidden]{display:none}
 .ocasiao{color:var(--verde);font-weight:600}
 .ctl{display:none;gap:6px;align-items:center;flex-wrap:wrap}
 .pre .ctl{display:flex}
@@ -74,7 +80,7 @@ footer{display:flex;flex-wrap:wrap;justify-content:space-between;align-items:cen
 </style>
 <button class="som" id="som" aria-label="Ligar música de Natal" title="Música de Natal"><svg viewBox="0 0 24 24"><path fill="#fff" d="M9 3v11.3A3.5 3.5 0 1 0 11 17V8h8v5.3A3.5 3.5 0 1 0 21 16V3z"/></svg></button>
 <style>
-.surpresa{position:fixed;z-index:4;left:50%;bottom:calc(max(16px,env(safe-area-inset-bottom)) + 46px);translate:-50% 0;background:#fff;color:#000;border:0;border-radius:99px;padding:14px 24px;font:600 16px Archivo,sans-serif;cursor:pointer;display:none;box-shadow:0 0 0 0 rgba(141,198,63,.6);animation:pulsa 2.4s ease-out infinite;white-space:nowrap;transition:opacity .3s}
+.surpresa{position:fixed;z-index:4;left:50%;bottom:calc(max(16px,env(safe-area-inset-bottom)) + 104px);translate:-50% 0;background:#fff;color:#000;border:0;border-radius:99px;padding:14px 24px;font:600 16px Archivo,sans-serif;cursor:pointer;display:none;box-shadow:0 0 0 0 rgba(141,198,63,.6);animation:pulsa 2.4s ease-out infinite;white-space:nowrap;transition:opacity .3s}
 .surpresa.on{display:block}.surpresa.esconde{opacity:0;pointer-events:none}
 .surpresa:focus-visible{outline:3px solid var(--verde);outline-offset:3px}
 @keyframes pulsa{0%{box-shadow:0 0 0 0 rgba(141,198,63,.6)}70%,100%{box-shadow:0 0 0 16px rgba(141,198,63,0)}}
@@ -135,7 +141,7 @@ footer{display:flex;flex-wrap:wrap;justify-content:space-between;align-items:cen
 </div>
 <button class="surpresa" id="surpresa"></button>
 <style>
-.bisc{position:fixed;z-index:4;left:50%;bottom:calc(max(12px,env(safe-area-inset-bottom)) + 30px);translate:-50% 0;background:none;border:0;padding:0;cursor:pointer;display:none;flex-direction:column;align-items:center;gap:6px;color:#fff;font:600 14px Archivo,sans-serif}
+.bisc{position:fixed;z-index:4;left:50%;bottom:calc(max(12px,env(safe-area-inset-bottom)) + 90px);translate:-50% 0;background:none;border:0;padding:0;cursor:pointer;display:none;flex-direction:column;align-items:center;gap:6px;color:#fff;font:600 14px Archivo,sans-serif}
 .bisc.on{display:flex}
 .bisc svg{width:clamp(100px,16vmin,140px);height:auto;animation:balanca 1.8s ease-in-out infinite;filter:drop-shadow(0 0 14px rgba(141,198,63,.45));transition:opacity .4s,scale .4s}
 .bisc.fim svg{opacity:0;scale:.3}.bisc.fim span{opacity:0}
@@ -173,6 +179,7 @@ footer{display:flex;flex-wrap:wrap;justify-content:space-between;align-items:cen
  </main>
  <footer>
   <span class="ocasiao" id="ocasiao"></span>
+  <div class="nav"><button id="diaAnt">dia anterior</button><button id="diaHoje" hidden>voltar a hoje</button></div>
    </footer>
 </div>
 
@@ -202,8 +209,12 @@ footer{display:flex;flex-wrap:wrap;justify-content:space-between;align-items:cen
 /* modo de edição desligado */
 const MODO_EDITOR = false;
 
+/* Primeiro dia do site: "dia anterior" não recua para antes disto (na versão da Ana) */
+const INICIO = "2026-12-12";
+
 const FIXAS = {
- "2026-12-14": { t: "Segunda-feira pede *um boost*. Come o biscoito.", tema: "natal", extra: "biscoito" }
+ "2026-12-14": { t: "Segunda-feira pede *um boost*. Come o biscoito.", tema: "natal", extra: "biscoito" },
+ "2026-12-15": { t: "O Pai Natal tem uma lista. *Tu tens um calendário editorial.*", tema: "natal" }
 };
 
 const GERAIS = [
@@ -499,7 +510,9 @@ function render(){
  $('assina').textContent=r.elfo||'';
  icones(r,Math.floor((dt-D(2026,1,1))/DIA));
  $('ocasiao').textContent=r.ocasiao||'';
- $('pag').classList.toggle('pre',desvio!==0);
+ $('pag').classList.toggle('pre',MODO_EDITOR&&desvio!==0);
+ $('diaAnt').hidden=!MODO_EDITOR&&iso(dt)<=INICIO;
+ $('diaHoje').hidden=desvio===0;
  $('tag')&&($('tag').textContent=desvio===1?'Pré-visualização: amanhã':desvio===0?'Hoje':'Pré-visualização: '+SEMANA[dt.getUTCDay()]);
  $('som').classList.toggle('on',r.tema==='natal');
  surpresa(r.extra);
@@ -648,6 +661,9 @@ function surpresa(x){
  extraAtual=x;
 }
 $('surpresa').addEventListener('click',()=>{if(extraAtual==='chamine')chamine();else if(extraAtual==='fogo')lanca()});
+
+$('diaAnt').addEventListener('click',()=>{desvio--;render()});
+$('diaHoje').addEventListener('click',()=>{desvio=0;render()});
 
 let cliques=0,tcl;
 $('data').addEventListener('click',()=>{cliques++;clearTimeout(tcl);tcl=setTimeout(()=>cliques=0,600);if(cliques>=3&&MODO_EDITOR){cliques=0;desvio=desvio?0:1;render()}});
