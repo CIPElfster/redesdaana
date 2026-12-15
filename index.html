@@ -55,6 +55,29 @@ main{display:flex;flex-direction:column;min-height:0}
 .frase{font-family:"Archivo Black",Impact,sans-serif;font-weight:400;line-height:1.06;letter-spacing:-.01em;margin:0;text-wrap:balance;hyphens:none;overflow-wrap:normal;font-size:48px;visibility:hidden;max-width:74%}
 @media(max-width:700px){.frase{max-width:92%}}
 .frase.ok{visibility:visible}
+.tel{height:min(70vh,620px);aspect-ratio:9/18.5;max-width:84vw;border:3px solid #fff;border-radius:38px;padding:12px;position:relative;margin-top:4px}
+.tel[hidden]{display:none}
+.tel::before{content:"";position:absolute;top:10px;left:50%;translate:-50% 0;width:28%;height:16px;background:#fff;border-radius:99px}
+.ecra{height:100%;border-radius:28px;background:#0c0c0c;display:flex;flex-direction:column;overflow:hidden;padding:36px 12px 12px;text-align:left}
+.topo{display:flex;align-items:center;gap:8px;font-size:13px;margin-bottom:10px}
+.topo i{width:26px;height:26px;border-radius:50%;background:var(--verde);border:2px solid #fff}
+.topo span{margin-left:auto;opacity:.7}
+.post{flex:1;min-height:0;background:#000;border:2px solid #222;border-radius:14px;display:grid;place-items:center;padding:12px;overflow:hidden}
+.post p{margin:0;font-family:"Archivo Black",Impact,sans-serif;line-height:1.08;text-align:center;text-wrap:balance;font-size:28px}
+.acoes{display:flex;align-items:center;gap:6px;padding:10px 0 4px}
+.acoes button{background:none;border:0;padding:6px;cursor:pointer;line-height:0}
+.acoes svg{width:30px;height:30px;fill:none;stroke:#fff;stroke-width:2;stroke-linejoin:round;stroke-linecap:round;transition:scale .2s}
+.acoes button:focus-visible{outline:2px solid var(--verde);border-radius:8px}
+#btLike.on svg{fill:var(--verde);stroke:var(--verde);animation:poc .45s cubic-bezier(.3,1.8,.5,1)}
+#btShare.voa svg{animation:aviao .8s ease-in}
+@keyframes poc{0%{scale:.6}60%{scale:1.35}100%{scale:1}}
+@keyframes aviao{40%{translate:14px -14px;opacity:0}41%{translate:-10px 10px;opacity:0}100%{translate:0 0;opacity:1}}
+.gostos{margin-left:auto;font-size:13px;font-weight:600}
+.tmsg{margin:4px 2px 0;font-size:15px;line-height:1.35;min-height:3.9em;opacity:0;translate:0 8px;transition:opacity .35s,translate .35s}
+.tmsg.on{opacity:1;translate:0 0}
+.tmsg .hl{background:none;color:var(--verde);font-weight:700;padding:0;margin:0}
+.mini{position:fixed;z-index:5;pointer-events:none;width:18px;animation:sobeMini 1.2s ease-out forwards}
+@keyframes sobeMini{to{translate:var(--dx) -160px;opacity:0;scale:1.4}}
 .assina{margin:.9em 0 0;font-size:clamp(15px,1.6vw,20px);font-weight:600;color:var(--verde)}.assina:empty{display:none}
 .hl{background:linear-gradient(transparent 52%,var(--verde) 52%,var(--verde) 90%,transparent 90%);-webkit-box-decoration-break:clone;box-decoration-break:clone;padding:0 .06em;margin:0 -.03em}
 footer{display:flex;flex-direction:column;align-items:center;text-align:center;gap:6px;font-size:14px;min-height:20px}
@@ -175,7 +198,17 @@ footer{display:flex;flex-direction:column;align-items:center;text-align:center;g
 </div></div>
 <div class="pag" id="pag">
  <main>
-  <div class="caixa" id="caixa"><p class="data" id="data"></p><h1 class="frase" id="frase"></h1><p class="assina" id="assina"></p></div>
+  <div class="caixa" id="caixa"><p class="data" id="data"></p><h1 class="frase" id="frase"></h1>
+  <div class="tel" id="tel" hidden><div class="ecra">
+   <div class="topo"><i></i><b>redesdaana</b><span>•••</span></div>
+   <div class="post" id="post"><p id="telFrase"></p></div>
+   <div class="acoes">
+    <button id="btLike" aria-label="Gosto"><svg viewBox="0 0 24 24"><path d="M12 21C5 16.5 2 13 2 8.8A4.8 4.8 0 0 1 12 6a4.8 4.8 0 0 1 10 2.8C22 13 19 16.5 12 21z"/></svg></button>
+    <button id="btShare" aria-label="Partilhar"><svg viewBox="0 0 24 24"><path d="M22 2L11 13M22 2l-7 20-4-9-9-4z"/></svg></button>
+    <span class="gostos" id="gostos"></span>
+   </div>
+   <p class="tmsg" id="tmsg"></p>
+  </div></div><p class="assina" id="assina"></p></div>
  </main>
  <footer>
   <span class="ocasiao" id="ocasiao"></span>
@@ -214,7 +247,8 @@ const INICIO = "2026-12-12";
 
 const FIXAS = {
  "2026-12-14": { t: "Segunda-feira pede *um boost*. Come o biscoito.", tema: "natal", extra: "biscoito" },
- "2026-12-15": { t: "O Pai Natal tem uma lista. *Tu tens um calendário editorial.*", tema: "natal" }
+ "2026-12-15": { t: "Este post é para ti. *Dá like ou partilha.*", tema: "natal", extra: "telemovel" },
+ "2026-12-16": { t: "O Pai Natal tem uma lista. *Tu tens um calendário editorial.*", tema: "natal" }
 };
 
 const GERAIS = [
@@ -379,6 +413,12 @@ const TEMAS = {
 };
 /* Ícones extra espalhados por tema (o primeiro é o principal) */
 const CONJUNTOS = { natal:["arvore","presente","estrela","telemovel","like","partilha","balaoCoracao","sino"], anonovo:["fogo","estrela","telemovel","like","partilha","sino"], amor:["coracao","balaoCoracao","coracao"], santos:["manjerico","peixe","coracao"] };
+/* Grupos de ícones: cada dia mistura 1 de cada grupo, sempre diferentes do dia anterior */
+const GRUPOS = {
+ natal:["arvore","presente","estrela","bola","bengala","floco","gorro","meia"],
+ social:["like","partilha","balaoCoracao","telemovel","sino","comentario","seguidores"],
+ trabalho:["loja","carrinho","cracha","lupa"]
+};
 const ICONES_GERAIS = ["balaoCoracao","comentario","partilha","sino","carrinho","seguidores","telemovel","like"];
 /* ===================================================================== */
 
@@ -392,6 +432,14 @@ const ICONES = {
  seguidores:'<circle class="s" cx="46" cy="40" r="18"/><path class="s" d="M12 104c0-20 15-34 34-34s34 14 34 34"/><path class="gs" d="M96 34v32M80 50h32"/>',
  telemovel:'<rect class="s" x="32" y="6" width="56" height="108" rx="12"/><path class="s" d="M52 18h16"/><circle class="s" cx="60" cy="100" r="4"/><path class="g" d="M60 74C48 66 44 60 44 54a8 8 0 0 1 16-4a8 8 0 0 1 16 4c0 6-4 12-16 20z"/>',
  like:'<rect class="g" x="10" y="54" width="22" height="54" rx="4"/><path class="s" d="M40 58l18-38c9 0 14 7 12 16l-4 16h30c8 0 13 7 11 14l-8 32c-1 6-7 10-12 10H40z"/>',
+ bola:'<rect class="g" x="50" y="14" width="20" height="14" rx="3"/><path class="s" d="M60 14c0-8 8-10 12-6"/><circle class="s" cx="60" cy="68" r="38"/><path class="gs" d="M24 60q36 18 72 0"/><circle class="g" cx="42" cy="86" r="5"/><circle class="g" cx="78" cy="86" r="5"/><circle class="g" cx="60" cy="94" r="5"/>',
+ bengala:'<path d="M50 110V46a20 20 0 0 1 40 0v8" fill="none" stroke="#fff" stroke-width="16" stroke-linecap="round"/><path d="M50 110V46a20 20 0 0 1 40 0v8" fill="none" stroke="var(--verde)" stroke-width="16" stroke-dasharray="10 12"/>',
+ floco:'<path class="s" d="M60 8v104M15 34l90 52M15 86l90-52M60 24l-10-10M60 24l10-10M60 96l-10 10M60 96l10 10M28 41l-14 0M28 41l-6-12M92 79l14 0M92 79l6 12M92 41l14 0M92 41l6-12M28 79l-14 0M28 79l-6 12"/><circle class="g" cx="60" cy="60" r="9"/>',
+ gorro:'<path class="s" d="M20 88C26 50 54 22 94 28L82 52C70 48 62 64 66 88z"/><rect class="g" x="12" y="84" width="84" height="18" rx="9"/><circle class="s" cx="98" cy="30" r="10"/>',
+ meia:'<path class="s" d="M42 26h38v48l14 16c8 10 2 24-12 24H56c-16 0-26-12-24-26l10-14z"/><rect class="g" x="36" y="8" width="50" height="20" rx="5"/><circle class="g" cx="62" cy="56" r="5"/>',
+ loja:'<path class="s" d="M22 40l8-22h60l8 22"/><path class="g" d="M14 40h92v12a11.5 11.5 0 0 1-23 0a11.5 11.5 0 0 1-23 0a11.5 11.5 0 0 1-23 0a11.5 11.5 0 0 1-23 0z"/><path class="s" d="M22 64v42h76V64M50 106V80h20v26"/>',
+ cracha:'<rect class="s" x="24" y="24" width="72" height="88" rx="10"/><rect class="g" x="46" y="10" width="28" height="18" rx="4"/><circle class="s" cx="60" cy="58" r="13"/><path class="s" d="M38 96c4-14 40-14 44 0"/>',
+ lupa:'<circle class="s" cx="50" cy="50" r="36"/><path class="s" d="M76 76l32 32" stroke-width="9"/><circle class="g" cx="50" cy="40" r="10"/><path class="g" d="M32 68c4-16 32-16 36 0z"/>',
  presente:'<rect class="s" x="16" y="48" width="88" height="60" rx="4"/><rect class="s" x="10" y="32" width="100" height="18" rx="4"/><path class="gs" d="M60 32v76"/><path class="g" d="M60 32c-8-20-30-22-30-10s22 10 30 10zM60 32c8-20 30-22 30-10s-22 10-30 10z"/>',
  arvore:'<path class="s" d="M60 14l28 38H74l24 36H22l24-36H32z"/><path class="s" d="M52 88v18h16V88"/><circle class="g" cx="60" cy="12" r="9"/><circle class="g" cx="50" cy="66" r="6"/><circle class="g" cx="72" cy="74" r="6"/><circle class="g" cx="62" cy="44" r="5"/>',
  fogo:'<path class="gs" d="M60 14v22M60 78v22M18 56h22M80 56h22"/><path class="s" d="M30 26l14 14M76 72l14 14M90 26L76 40M44 72L30 86"/><circle class="g" cx="60" cy="57" r="9"/><circle class="g" cx="98" cy="100" r="4"/><circle class="g" cx="18" cy="16" r="4"/>',
@@ -478,9 +526,14 @@ function particulas(tipo){
 function semente(a){return()=>{a|=0;a=a+0x6D2B79F5|0;let t=Math.imul(a^a>>>15,1|a);t=t+Math.imul(t^t>>>7,61|t)^t;return((t^t>>>14)>>>0)/4294967296}}
 const CANTOS=[{top:'1%',right:'1%'},{bottom:'3%',left:'2%'},{bottom:'3%',right:'2%'},{top:'2%',left:'1%'}];
 function icones(r,n){
- const rnd=semente(n*7919+3),pool=CONJUNTOS[r.tema]||[r.icone,...ICONES_GERAIS.filter(x=>x!==r.icone)];
+ const rnd=semente(n*7919+3),pk=(a,k)=>a[((k%a.length)+a.length)%a.length];
+ const so=pk(GRUPOS.social,n*3+1),tr=pk(GRUPOS.trabalho,n*5+2);
+ let lista;
+ if(r.tema==='natal'){lista=[pk(GRUPOS.natal,n),so,tr];const k=n%3;lista=[...lista.slice(k),...lista.slice(0,k)]}
+ else if(TEMAS[r.tema].icone&&r.tema!=='geral')lista=[TEMAS[r.tema].icone,so,tr];
+ else{lista=[pk(GRUPOS.social,n),tr,pk(GRUPOS.social,n+3)];const k=n%3;lista=[...lista.slice(k),...lista.slice(0,k)]}
  const ordem=(r.tema==='natal'?[1,2,3]:[0,1,2,3]).sort(()=>rnd()-.5); /* no Natal, o canto superior direito fica livre para o botão da música */
- const resto=pool.slice(1).filter(x=>x!==r.icone).sort(()=>rnd()-.5);const lista=[r.icone,resto[0]||r.icone,resto[1]||resto[0]||r.icone];
+ 
  $('icones').innerHTML=lista.map((ic,i)=>{
   const c=CANTOS[ordem[i]],tam=i===0?'clamp(110px,26vmin,300px)':'clamp(60px,14vmin,160px)';
   const pos=Object.entries(c).map(([k,v])=>k+':'+v).join(';');
@@ -488,6 +541,7 @@ function icones(r,n){
 }
 
 function ajusta(){
+ if(!$('tel').hidden){telFit();return}
  const f=$('frase'),c=$('caixa');
  let lo=14,hi=260;const dh=$('data').offsetHeight+$('assina').offsetHeight+30;
  for(let i=0;i<14;i++){const m=(lo+hi)/2;f.style.fontSize=m+'px';(f.scrollHeight+dh<=c.clientHeight*(innerWidth<700?.64:.74)&&f.scrollWidth<=f.clientWidth+1)?lo=m:hi=m}
@@ -507,6 +561,8 @@ function render(){
  const dt=add(base,desvio),r=escolhe(dt);
  $('data').textContent=fmt(dt);
  $('frase').innerHTML=marca(r.t);
+ const tel=r.extra==='telemovel';$('tel').hidden=!tel;$('frase').hidden=tel;
+ if(tel){$('telFrase').innerHTML=marca(r.t);gostei=false;$('btLike').classList.remove('on');$('gostos').textContent=gostos.toLocaleString('pt-PT')+' gostos';$('tmsg').classList.remove('on');$('tmsg').textContent=''}
  $('assina').textContent=r.elfo||'';
  icones(r,Math.floor((dt-D(2026,1,1))/DIA));
  $('ocasiao').textContent=r.ocasiao||'';
@@ -524,7 +580,7 @@ function render(){
 function calendario(){
  const base=hojeLisboa();let h='';
  for(let i=0;i<60;i++){const dt=add(base,i),r=escolhe(dt);
-  h+=`<li data-i="${i}"><span class="d">${fmt(dt)}<br><small>${i===0?'hoje':i===1?'amanhã':SEMANA[dt.getUTCDay()]}</small></span><span class="t">${esc(r.ocasiao||r.tema)}${r.extra?'<br>Surpresa: '+({treno:'trenó a voar',chamine:'Pai Natal na chaminé',fogo:'fogo de artifício',biscoito:'biscoito do boost'}[r.extra]||r.extra):''}</span><span class="fr">${marca(r.t)}${r.elfo?'<br><small style="color:var(--verde);font-family:Archivo">'+esc(r.elfo)+'</small>':''}</span></li>`}
+  h+=`<li data-i="${i}"><span class="d">${fmt(dt)}<br><small>${i===0?'hoje':i===1?'amanhã':SEMANA[dt.getUTCDay()]}</small></span><span class="t">${esc(r.ocasiao||r.tema)}${r.extra?'<br>Surpresa: '+({treno:'trenó a voar',chamine:'Pai Natal na chaminé',fogo:'fogo de artifício',biscoito:'biscoito do boost',telemovel:'telemóvel com like e partilha'}[r.extra]||r.extra):''}</span><span class="fr">${marca(r.t)}${r.elfo?'<br><small style="color:var(--verde);font-family:Archivo">'+esc(r.elfo)+'</small>':''}</span></li>`}
  $('lista').innerHTML=h;
 }
 
@@ -646,6 +702,18 @@ function morde(){
 function biscReset(){mordidas=0;$('dentadas').innerHTML='';$('biscTxt').textContent='Toca no biscoito';$('bisc').classList.remove('fim')}
 $('bisc').addEventListener('click',morde);
 $('boostOk').addEventListener('click',()=>{$('boost').classList.remove('on');setTimeout(biscReset,600)});
+
+/* Telemóvel com like e partilha */
+const MSG_LIKE="Like guardado! *Hoje o teu feed (e o teu dia) está em alta.*";
+const MSG_SHARE="Energia partilhada! *A boa onda já chegou a todas as lojas.*";
+let gostos=1283,gostei=false;
+function somPop(){const a=SFX();if(!a)return;const t=a.currentTime,o=a.createOscillator(),g=a.createGain();o.type='sine';o.frequency.setValueAtTime(500,t);o.frequency.exponentialRampToValueAtTime(1300,t+.12);g.gain.setValueAtTime(.3,t);g.gain.exponentialRampToValueAtTime(.001,t+.2);o.connect(g).connect(a.destination);o.start(t);o.stop(t+.22)}
+function somWhoosh(){const a=SFX();if(!a)return;const t=a.currentTime,n=ruido(a,.5),f=a.createBiquadFilter(),g=a.createGain();f.type='bandpass';f.Q.value=1.5;f.frequency.setValueAtTime(400,t);f.frequency.exponentialRampToValueAtTime(3500,t+.4);g.gain.setValueAtTime(.0001,t);g.gain.exponentialRampToValueAtTime(.6,t+.15);g.gain.exponentialRampToValueAtTime(.001,t+.45);n.connect(f).connect(g).connect(a.destination);n.start(t)}
+function telMsg(t){const m=$('tmsg');m.classList.remove('on');void m.offsetWidth;m.innerHTML=marca(t);m.classList.add('on')}
+function mini(el){const q=el.getBoundingClientRect();for(let i=0;i<7;i++){const s=document.createElementNS('http://www.w3.org/2000/svg','svg');s.setAttribute('viewBox','0 0 24 24');s.setAttribute('class','mini');s.innerHTML='<path fill="'+(i%3?'#8DC63F':'#fff')+'" d="M12 21C5 16.5 2 13 2 8.8A4.8 4.8 0 0 1 12 6a4.8 4.8 0 0 1 10 2.8C22 13 19 16.5 12 21z"/>';s.style.left=(q.left+q.width/2-9)+'px';s.style.top=(q.top)+'px';s.style.setProperty('--dx',(Math.random()*120-60)+'px');s.style.animationDelay=(i*.06)+'s';document.body.appendChild(s);setTimeout(()=>s.remove(),1700)}}
+$('btLike').addEventListener('click',e=>{const b=e.currentTarget;b.classList.remove('on');void b.offsetWidth;b.classList.add('on');if(!gostei){gostei=true;gostos++}$('gostos').textContent=gostos.toLocaleString('pt-PT')+' gostos';somPop();mini(b);telMsg(MSG_LIKE)});
+$('btShare').addEventListener('click',e=>{const b=e.currentTarget;b.classList.remove('voa');void b.offsetWidth;b.classList.add('voa');somWhoosh();telMsg(MSG_SHARE)});
+function telFit(){const p=$('telFrase'),c=$('post');let lo=12,hi=60;for(let i=0;i<12;i++){const m=(lo+hi)/2;p.style.fontSize=m+'px';(p.scrollHeight<=c.clientHeight-24&&p.scrollWidth<=c.clientWidth-24)?lo=m:hi=m}p.style.fontSize=lo+'px'}
 
 let extraAtual='';
 function surpresa(x){
