@@ -110,8 +110,15 @@ footer{display:flex;flex-direction:column;align-items:center;text-align:center;g
 .surpresa.carrega{background:#222;color:#fff;overflow:hidden;animation:none}
 .surpresa.carrega::after{display:none}
 .surpresa .barra{position:absolute;inset:0;width:0;background:var(--verde);z-index:-1;border-radius:inherit}
-.surpresa{isolation:isolate;font-size:17px;padding:16px 28px;max-width:92vw;white-space:normal;text-align:center}
+.surpresa{isolation:isolate;font-size:17px;padding:16px 28px;width:max-content;max-width:92vw;white-space:normal;text-align:center}
 .surpresa.carrega{min-width:min(300px,86vw)}
+.notifs{position:fixed;z-index:5;top:max(14px,env(safe-area-inset-top));left:50%;translate:-50% 0;width:min(380px,92vw);display:flex;flex-direction:column;gap:8px;pointer-events:none}
+.notif{display:flex;gap:12px;align-items:center;background:#fff;color:#000;border-radius:16px;padding:12px 14px;box-shadow:0 8px 24px rgba(0,0,0,.5);animation:desce .45s cubic-bezier(.3,1.4,.5,1);transition:opacity .4s,translate .4s;text-align:left}
+.notif.resumo{background:var(--verde)}.notif.resumo span{opacity:.9}
+.notif.sai{opacity:0;translate:0 -20px}
+.notif svg{flex:none;width:38px;height:38px}
+.notif b{display:block;font-size:15px}.notif span{font-size:13px;opacity:.75}
+@keyframes desce{from{translate:0 -40px;opacity:0}}
 .conf2{position:fixed;top:-20px;z-index:5;width:10px;height:16px;pointer-events:none;animation:cai2 linear forwards}
 @keyframes cai2{to{translate:var(--dx) 110vh;rotate:var(--rot)}}.surpresa.esconde{opacity:0;pointer-events:none}
 .surpresa:focus-visible{outline:3px solid var(--verde);outline-offset:3px}
@@ -172,6 +179,7 @@ footer{display:flex;flex-direction:column;align-items:center;text-align:center;g
  </svg>
 </div>
 <button class="surpresa" id="surpresa"></button>
+<div class="notifs" id="notifs" aria-live="polite"></div>
 <style>
 .bisc{position:fixed;z-index:4;left:50%;bottom:calc(max(12px,env(safe-area-inset-bottom)) + 90px);translate:-50% 0;background:none;border:0;padding:0;cursor:pointer;display:none;flex-direction:column;align-items:center;gap:6px;color:#fff;font:600 14px Archivo,sans-serif}
 .bisc.on{display:flex}
@@ -246,7 +254,8 @@ footer{display:flex;flex-direction:column;align-items:center;text-align:center;g
    - Destaque: põe a palavra/parte entre asteriscos → *assim*
    - {n} = dias que faltam para o Natal
    - FIXAS: frases para um dia concreto (ganham a tudo o resto)
-     ex.: "2026-12-18": { t: "Hoje há *jantar de Natal*.", tema: "natal", ocasiao: "Jantar da equipa", elfo: "Assinado: o teu elfo pessoal." }
+     ex.: "2026-12-17": { t: "Hoje chovem candidaturas. *Olha as notificações.*", tema: "natal", extra: "notificacoes" },
+ "2026-12-18": { t: "Hoje há *jantar de Natal*.", tema: "natal", ocasiao: "Jantar da equipa", elfo: "Assinado: o teu elfo pessoal." }
    ===================================================================== */
 /* modo de edição desligado */
 const MODO_EDITOR = false;
@@ -258,6 +267,7 @@ const FIXAS = {
  "2026-12-14": { t: "Segunda-feira pede *um boost*. Come o biscoito.", tema: "natal", extra: "biscoito" },
  "2026-12-15": { t: "Este post é para ti. *Dá like ou partilha.*", tema: "natal", extra: "telemovel" },
  "2026-12-16": { t: "O Pai Natal tem uma lista. *Tu tens um calendário editorial.*", tema: "natal" },
+ "2026-12-17": { t: "Hoje chovem candidaturas. *Olha as notificações.*", tema: "natal", extra: "notificacoes" },
  "2026-12-18": { t: "Sexta-feira! *Clica no botão* e desbloqueia o fim de semana.", tema: "natal", extra: "sexta" },
  "2026-12-19": { t: "O bacalhau já está de molho. *Os posts também.*", tema: "natal" }
 };
@@ -591,7 +601,7 @@ function render(){
 function calendario(){
  const base=hojeLisboa();let h='';
  for(let i=0;i<60;i++){const dt=add(base,i),r=escolhe(dt);
-  h+=`<li data-i="${i}"><span class="d">${fmt(dt)}<br><small>${i===0?'hoje':i===1?'amanhã':SEMANA[dt.getUTCDay()]}</small></span><span class="t">${esc(r.ocasiao||r.tema)}${r.extra?'<br>Surpresa: '+({treno:'trenó a voar',chamine:'Pai Natal na chaminé',fogo:'fogo de artifício',biscoito:'biscoito do boost',sexta:'desbloquear o fim de semana',telemovel:'telemóvel com like e partilha'}[r.extra]||r.extra):''}</span><span class="fr">${marca(r.t)}${r.elfo?'<br><small style="color:var(--verde);font-family:Archivo">'+esc(r.elfo)+'</small>':''}</span></li>`}
+  h+=`<li data-i="${i}"><span class="d">${fmt(dt)}<br><small>${i===0?'hoje':i===1?'amanhã':SEMANA[dt.getUTCDay()]}</small></span><span class="t">${esc(r.ocasiao||r.tema)}${r.extra?'<br>Surpresa: '+({treno:'trenó a voar',chamine:'Pai Natal na chaminé',fogo:'fogo de artifício',biscoito:'biscoito do boost',sexta:'desbloquear o fim de semana',candidaturas:'candidaturas a chegar (botão)',notificacoes:'notificações de candidaturas',telemovel:'telemóvel com like e partilha'}[r.extra]||r.extra):''}</span><span class="fr">${marca(r.t)}${r.elfo?'<br><small style="color:var(--verde);font-family:Archivo">'+esc(r.elfo)+'</small>':''}</span></li>`}
  $('lista').innerHTML=h;
 }
 
@@ -740,21 +750,57 @@ function sexta(){
   if(p>=100){clearInterval(iv);somFanfarra();confetes();setTimeout(()=>{mostraCartao('Fim de semana desbloqueado!',MSG_SEXTA[Math.floor(Math.random()*MSG_SEXTA.length)],'Fim de semana: 100%');aCarregar=false;b.classList.remove('carrega');b.textContent='Clica outra vez!'},700)}},110);
 }
 
+/* Candidaturas a chegar */
+const FUNCOES=["Operador(a) de caixa","Repositor(a)","Padaria e pastelaria","Talho","Peixaria","Frutas e legumes","Chefe de secção","Armazém"];
+const CIDADES=["Lisboa","Porto","Braga","Coimbra","Faro","Aveiro","Évora","Viseu","Setúbal","Leiria"];
+const MSG_CAND=["5 candidaturas em segundos. O teu post fez o trabalho todo: agora é só escolher.","Vagas preenchidas! Algures numa loja há uma equipa mais feliz graças a ti.","Caixa de entrada cheia, equipa completa. Isto é que é alcance."];
+let nCand=0;
+function somDing(){const a=SFX();if(!a)return;const t=a.currentTime;[[880,0],[1320,.12]].forEach(([f,d])=>{const o=a.createOscillator(),g=a.createGain(),q=t+d;o.type='sine';o.frequency.value=f;g.gain.setValueAtTime(.0001,q);g.gain.exponentialRampToValueAtTime(.25,q+.01);g.gain.exponentialRampToValueAtTime(.0001,q+.45);o.connect(g).connect(a.destination);o.start(q);o.stop(q+.5)})}
+let tNotif=0,nAuto=0;
+function notifAuto(){
+ nAuto++;
+ if(nAuto%6===0){
+  const box=$('notifs'),el=document.createElement('div');el.className='notif resumo';
+  el.innerHTML='<svg viewBox="0 0 120 120"><rect width="120" height="120" rx="28" fill="#000"/><path d="M60 92C40 80 30 70 30 56a15 15 0 0 1 30-6a15 15 0 0 1 30 6c0 14-10 24-30 36z" fill="#8DC63F"/></svg><div><b></b><span></span></div>';
+  el.querySelector('b').textContent=(nAuto-Math.floor(nAuto/6))+' candidaturas hoje';
+  el.querySelector('span').textContent='O teu post fez o trabalho todo!';
+  box.prepend(el);while(box.children.length>3)box.lastChild.remove();somDing();
+  setTimeout(()=>{el.classList.add('sai');setTimeout(()=>el.remove(),450)},4200);
+ }else candidatura(true);
+ tNotif=setTimeout(notifAuto,4200+Math.random()*2500);
+}
+function candidatura(auto){
+ if(!auto)nCand++;somDing();
+ const box=$('notifs'),f=FUNCOES[Math.floor(Math.random()*FUNCOES.length)],c=CIDADES[Math.floor(Math.random()*CIDADES.length)];
+ const el=document.createElement('div');el.className='notif';
+ el.innerHTML='<svg viewBox="0 0 120 120"><rect x="0" y="0" width="120" height="120" rx="28" fill="#8DC63F"/><rect x="30" y="24" width="60" height="76" rx="8" fill="none" stroke="#000" stroke-width="7"/><circle cx="60" cy="54" r="11" fill="none" stroke="#000" stroke-width="7"/><path d="M44 86c3-12 29-12 32 0" fill="none" stroke="#000" stroke-width="7" stroke-linecap="round"/></svg><div><b>Nova candidatura</b><span></span></div>';
+ el.querySelector('span').textContent=f+' · Loja de '+c;
+ box.prepend(el);while(box.children.length>3)box.lastChild.remove();
+ setTimeout(()=>{el.classList.add('sai');setTimeout(()=>el.remove(),450)},3600);
+ if(auto)return;
+ const b=$('surpresa');
+ if(nCand<5)b.textContent='Mais candidaturas! ('+nCand+'/5)';
+ else{b.textContent='Clica para receber candidaturas';nCand=0;setTimeout(()=>{somFanfarra();confetes();mostraCartao('Vagas preenchidas!',MSG_CAND[Math.floor(Math.random()*MSG_CAND.length)],'Recrutamento: 100%')},700)}
+}
+
 let extraAtual='';
 function surpresa(x){
  const b=$('surpresa');
- b.classList.toggle('on',x==='chamine'||x==='fogo'||x==='sexta');
+ b.classList.toggle('on',x==='chamine'||x==='fogo'||x==='sexta'||x==='candidaturas');
  b.classList.remove('carrega');
- b.textContent=x==='chamine'?'Clica: quem está na chaminé?':x==='fogo'?'Clica para lançar fogo de artifício!':x==='sexta'?'Clica aqui para desbloquear':'';
+ b.textContent=x==='chamine'?'Clica: quem está na chaminé?':x==='fogo'?'Clica para lançar fogo de artifício!':x==='sexta'?'Clica aqui para desbloquear':x==='candidaturas'?'Clica para receber candidaturas':'';
  $('treno').classList.toggle('on',x==='treno');
  const es=$('estrelas');es.classList.toggle('on',x==='treno');
  if(x==='treno'&&!es.innerHTML){let h='';for(let i=0;i<16;i++)h+=`<span style="left:${(Math.random()*96+2).toFixed(1)}%;top:${(Math.random()*88+4).toFixed(1)}%;animation-delay:-${(Math.random()*2.6).toFixed(1)}s">✦</span>`;es.innerHTML=h}
  $('bisc').classList.toggle('on',x==='biscoito');
  if(x!=='biscoito'){$('boost').classList.remove('on');biscReset()}
+ clearTimeout(tNotif);
+ if(x==='notificacoes'){nAuto=0;tNotif=setTimeout(notifAuto,1500)}
+ if(x!=='candidaturas'&&x!=='notificacoes'){nCand=0;$('notifs').innerHTML=''}
  if(x!=='chamine'){$('chamine').classList.remove('ve');b.classList.remove('esconde')}
  extraAtual=x;
 }
-$('surpresa').addEventListener('click',()=>{if(extraAtual==='chamine')chamine();else if(extraAtual==='fogo')lanca();else if(extraAtual==='sexta')sexta()});
+$('surpresa').addEventListener('click',()=>{if(extraAtual==='chamine')chamine();else if(extraAtual==='fogo')lanca();else if(extraAtual==='sexta')sexta();else if(extraAtual==='candidaturas')candidatura()});
 
 $('diaAnt').addEventListener('click',()=>{desvio--;render()});
 $('diaHoje').addEventListener('click',()=>{desvio=0;render()});
