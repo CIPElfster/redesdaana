@@ -181,6 +181,18 @@ footer{display:flex;flex-direction:column;align-items:center;text-align:center;g
 <button class="surpresa" id="surpresa"></button>
 <div class="notifs" id="notifs" aria-live="polite"></div>
 <style>
+.emb{position:fixed;z-index:4;left:50%;bottom:calc(max(12px,env(safe-area-inset-bottom)) + 84px);translate:-50% 0;background:none;border:0;padding:0;cursor:pointer;display:none;flex-direction:column;align-items:center;gap:4px;color:#fff;font:600 14px Archivo,sans-serif}
+.emb.on{display:flex}
+body.baixo .caixa{padding-bottom:clamp(150px,22vh,210px)}
+body.ceu .caixa{padding-top:clamp(70px,13vh,140px)}
+.emb svg{width:clamp(130px,19vmin,180px);height:auto;filter:drop-shadow(0 0 16px rgba(141,198,63,.4));animation:balanca 2.2s ease-in-out infinite}
+.emb svg.poc{animation:troca .45s cubic-bezier(.3,1.7,.5,1)}
+@keyframes troca{0%{scale:.3;rotate:-20deg}100%{scale:1;rotate:0deg}}
+.emb small{font-size:12px;opacity:.75}
+.emb:focus-visible{outline:3px solid var(--verde);outline-offset:6px;border-radius:12px}
+</style>
+<button class="emb" id="emb" aria-label="Trocar o embrulho"><svg viewBox="0 0 160 160" id="embSvg"></svg><span id="embNome" hidden></span><small>Toca para trocar</small></button>
+<style>
 .bisc{position:fixed;z-index:4;left:50%;bottom:calc(max(12px,env(safe-area-inset-bottom)) + 90px);translate:-50% 0;background:none;border:0;padding:0;cursor:pointer;display:none;flex-direction:column;align-items:center;gap:6px;color:#fff;font:600 14px Archivo,sans-serif}
 .bisc.on{display:flex}
 .bisc svg{width:clamp(100px,16vmin,140px);height:auto;animation:balanca 1.8s ease-in-out infinite;filter:drop-shadow(0 0 14px rgba(141,198,63,.45));transition:opacity .4s,scale .4s}
@@ -269,6 +281,7 @@ const FIXAS = {
  "2026-12-16": { t: "O Pai Natal tem uma lista. *Tu tens um calendário editorial.*", tema: "natal" },
  "2026-12-17": { t: "Hoje chovem candidaturas. *Olha as notificações.*", tema: "natal", extra: "notificacoes" },
  "2026-12-18": { t: "Sexta-feira! *Clica no botão* e desbloqueia o fim de semana.", tema: "natal", extra: "sexta" },
+ "2026-12-23": { t: "Já embrulhaste os presentes? *Toca no embrulho* para o trocar.", tema: "natal", icones: ["calendario","presente","like"], extra: "embrulho", treno: true, contagem: false },
  "2026-12-19": { t: "O bacalhau já está de molho. *Os posts também.*", tema: "natal" }
 };
 
@@ -461,6 +474,7 @@ const ICONES = {
  loja:'<path class="s" d="M22 40l8-22h60l8 22"/><path class="g" d="M14 40h92v12a11.5 11.5 0 0 1-23 0a11.5 11.5 0 0 1-23 0a11.5 11.5 0 0 1-23 0a11.5 11.5 0 0 1-23 0z"/><path class="s" d="M22 64v42h76V64M50 106V80h20v26"/>',
  cracha:'<rect class="s" x="24" y="24" width="72" height="88" rx="10"/><rect class="g" x="46" y="10" width="28" height="18" rx="4"/><circle class="s" cx="60" cy="58" r="13"/><path class="s" d="M38 96c4-14 40-14 44 0"/>',
  lupa:'<circle class="s" cx="50" cy="50" r="36"/><path class="s" d="M76 76l32 32" stroke-width="9"/><circle class="g" cx="50" cy="40" r="10"/><path class="g" d="M32 68c4-16 32-16 36 0z"/>',
+ calendario:'<rect class="s" x="12" y="22" width="96" height="88" rx="12"/><path class="g" d="M12 34a12 12 0 0 1 12-12h72a12 12 0 0 1 12 12v14H12z"/><path class="s" d="M38 10v22M82 10v22"/><text x="60" y="98" text-anchor="middle" font-family="Archivo Black,sans-serif" font-size="46" fill="#fff">{d}</text>',
  presente:'<rect class="s" x="16" y="48" width="88" height="60" rx="4"/><rect class="s" x="10" y="32" width="100" height="18" rx="4"/><path class="gs" d="M60 32v76"/><path class="g" d="M60 32c-8-20-30-22-30-10s22 10 30 10zM60 32c8-20 30-22 30-10s-22 10-30 10z"/>',
  arvore:'<path class="s" d="M60 14l28 38H74l24 36H22l24-36H32z"/><path class="s" d="M52 88v18h16V88"/><circle class="g" cx="60" cy="12" r="9"/><circle class="g" cx="50" cy="66" r="6"/><circle class="g" cx="72" cy="74" r="6"/><circle class="g" cx="62" cy="44" r="5"/>',
  fogo:'<path class="gs" d="M60 14v22M60 78v22M18 56h22M80 56h22"/><path class="s" d="M30 26l14 14M76 72l14 14M90 26L76 40M44 72L30 86"/><circle class="g" cx="60" cy="57" r="9"/><circle class="g" cx="98" cy="100" r="4"/><circle class="g" cx="18" cy="16" r="4"/>',
@@ -520,13 +534,14 @@ function escolhe(dt){
  r.tema=TEMAS[r.tema]?r.tema:"geral";
  const nat=Math.round((D(y,12,25)-dt)/DIA);
  r.t=r.t.replace(/\{n\}/g,nat);
- if(dt.getUTCMonth()===11&&nat>0&&nat<=4&&dt.getUTCDate()!==24)r.ocasiao=nat===1?"Falta 1 dia para o Natal":"Faltam "+nat+" dias para o Natal";
+ if(r.contagem!==false&&dt.getUTCMonth()===11&&nat>0&&nat<=4&&dt.getUTCDate()!==24)r.ocasiao=nat===1?"Falta 1 dia para o Natal":"Faltam "+nat+" dias para o Natal";
  if(r.elfo===undefined){
   if(md==="12-24"||md==="12-25")r.elfo=ELFO_NATAL;
   else if(n%29===8)r.elfo=dt.getUTCMonth()===11?ELFO_NATAL:pos(ELFO,Math.floor(n/29));
   else r.elfo="";
  }
  if(r.extra===undefined)r.extra=SURPRESAS[md]||"";
+ r.dia=dt.getUTCDate();
  r.icone=TEMAS[r.tema].icone||pos(ICONES_GERAIS,n);
  r.part=TEMAS[r.tema].part;
  return r;
@@ -550,7 +565,8 @@ function icones(r,n){
  const rnd=semente(n*7919+3),pk=(a,k)=>a[((k%a.length)+a.length)%a.length];
  const so=pk(GRUPOS.social,n*3+1),tr=pk(GRUPOS.trabalho,n*5+2);
  let lista;
- if(r.tema==='natal'){lista=[pk(GRUPOS.natal,n),so,tr];const k=n%3;lista=[...lista.slice(k),...lista.slice(0,k)]}
+ if(r.icones)lista=r.icones.slice(0,3);
+ else if(r.tema==='natal'){lista=[pk(GRUPOS.natal,n),so,tr];const k=n%3;lista=[...lista.slice(k),...lista.slice(0,k)]}
  else if(TEMAS[r.tema].icone&&r.tema!=='geral')lista=[TEMAS[r.tema].icone,so,tr];
  else{lista=[pk(GRUPOS.social,n),tr,pk(GRUPOS.social,n+3)];const k=n%3;lista=[...lista.slice(k),...lista.slice(0,k)]}
  const ordem=(r.tema==='natal'?[1,2,3]:[0,1,2,3]).sort(()=>rnd()-.5); /* no Natal, o canto superior direito fica livre para o botão da música */
@@ -558,14 +574,14 @@ function icones(r,n){
  $('icones').innerHTML=lista.map((ic,i)=>{
   const c=CANTOS[ordem[i]],tam=i===0?'clamp(110px,26vmin,300px)':'clamp(60px,14vmin,160px)';
   const pos=Object.entries(c).map(([k,v])=>k+':'+v).join(';');
-  return `<svg class="ic" viewBox="0 0 120 120" style="${pos};width:${tam};rotate:${Math.round(rnd()*50-25)}deg;animation-delay:-${(rnd()*7).toFixed(1)}s">${ICONES[ic]||ICONES.balaoCoracao}</svg>`}).join('');
+  return `<svg class="ic" viewBox="0 0 120 120" style="${pos};width:${tam};rotate:${Math.round(rnd()*50-25)}deg;animation-delay:-${(rnd()*7).toFixed(1)}s">${(ICONES[ic]||ICONES.balaoCoracao).replace('{d}',r.dia)}</svg>`}).join('');
 }
 
 function ajusta(){
  if(!$('tel').hidden){telFit();return}
  const f=$('frase'),c=$('caixa');
  let lo=14,hi=260;const dh=$('data').offsetHeight+$('assina').offsetHeight+30;
- for(let i=0;i<14;i++){const m=(lo+hi)/2;f.style.fontSize=m+'px';(f.scrollHeight+dh<=c.clientHeight*(innerWidth<700?.64:.74)&&f.scrollWidth<=f.clientWidth+1)?lo=m:hi=m}
+ for(let i=0;i<14;i++){const m=(lo+hi)/2;f.style.fontSize=m+'px';(f.scrollHeight+dh<=(c.clientHeight-(parseFloat(getComputedStyle(c).paddingBottom)||0)-(parseFloat(getComputedStyle(c).paddingTop)||0))*(document.body.classList.contains('baixo')?.76:(innerWidth<700?.64:.74))&&f.scrollWidth<=f.clientWidth+1)?lo=m:hi=m}
  /* afasta a frase dos ícones: reduz um pouco se houver muita sobreposição */
  const ics=[...document.querySelectorAll('.ic')];
  for(let k=0;k<14;k++){
@@ -592,7 +608,9 @@ function render(){
  $('diaHoje').hidden=desvio===0;
  $('tag')&&($('tag').textContent=desvio===1?'Pré-visualização: amanhã':desvio===0?'Hoje':'Pré-visualização: '+SEMANA[dt.getUTCDay()]);
  $('som').classList.toggle('on',r.tema==='natal');
- surpresa(r.extra);
+ document.body.classList.toggle('baixo',r.extra==='biscoito'||r.extra==='embrulho');
+ document.body.classList.toggle('ceu',r.extra==='treno'||!!r.treno);
+ surpresa(r.extra,r.treno);
  if(r.tema!=='natal')para();
  const pk=r.part+r.tema;if(pk!==partAtual){partAtual=pk;particulas(r.part)}
  ajusta();
@@ -601,7 +619,7 @@ function render(){
 function calendario(){
  const base=hojeLisboa();let h='';
  for(let i=0;i<60;i++){const dt=add(base,i),r=escolhe(dt);
-  h+=`<li data-i="${i}"><span class="d">${fmt(dt)}<br><small>${i===0?'hoje':i===1?'amanhã':SEMANA[dt.getUTCDay()]}</small></span><span class="t">${esc(r.ocasiao||r.tema)}${r.extra?'<br>Surpresa: '+({treno:'trenó a voar',chamine:'Pai Natal na chaminé',fogo:'fogo de artifício',biscoito:'biscoito do boost',sexta:'desbloquear o fim de semana',candidaturas:'candidaturas a chegar (botão)',notificacoes:'notificações de candidaturas',telemovel:'telemóvel com like e partilha'}[r.extra]||r.extra):''}</span><span class="fr">${marca(r.t)}${r.elfo?'<br><small style="color:var(--verde);font-family:Archivo">'+esc(r.elfo)+'</small>':''}</span></li>`}
+  h+=`<li data-i="${i}"><span class="d">${fmt(dt)}<br><small>${i===0?'hoje':i===1?'amanhã':SEMANA[dt.getUTCDay()]}</small></span><span class="t">${esc(r.ocasiao||r.tema)}${r.extra?'<br>Surpresa: '+({treno:'trenó a voar',chamine:'Pai Natal na chaminé',fogo:'fogo de artifício',biscoito:'biscoito do boost',sexta:'desbloquear o fim de semana',candidaturas:'candidaturas a chegar (botão)',notificacoes:'notificações de candidaturas',embrulho:'escolher o embrulho (+ trenó)',telemovel:'telemóvel com like e partilha'}[r.extra]||r.extra):''}</span><span class="fr">${marca(r.t)}${r.elfo?'<br><small style="color:var(--verde);font-family:Archivo">'+esc(r.elfo)+'</small>':''}</span></li>`}
  $('lista').innerHTML=h;
 }
 
@@ -783,16 +801,36 @@ function candidatura(auto){
  else{b.textContent='Clica para receber candidaturas';nCand=0;setTimeout(()=>{somFanfarra();confetes();mostraCartao('Vagas preenchidas!',MSG_CAND[Math.floor(Math.random()*MSG_CAND.length)],'Recrutamento: 100%')},700)}
 }
 
+/* Escolher o embrulho */
+const PAPEL='<defs><pattern id="pp1" width="14" height="14" patternUnits="userSpaceOnUse" patternTransform="rotate(45)"><rect width="14" height="14" fill="#8DC63F"/><rect width="6" height="14" fill="#b5de7c"/></pattern><pattern id="pp2" width="16" height="16" patternUnits="userSpaceOnUse"><rect width="16" height="16" fill="#fff"/><circle cx="8" cy="8" r="3.2" fill="#8DC63F"/></pattern></defs>';
+const laco=(x,y,k=1,c='#fff')=>`<g transform="translate(${x} ${y}) scale(${k})" fill="none" stroke="${c}" stroke-width="6" stroke-linejoin="round"><path d="M0 0C-8-18-30-20-28-6S-8 2 0 0zM0 0C8-18 30-20 28-6S8 2 0 0z"/><circle cx="0" cy="0" r="5" fill="${c}"/></g>`;
+const OL='stroke="#fff" stroke-width="4" stroke-linejoin="round"';
+const EMBRULHOS=[
+ ["Caixa grande",`<rect x="18" y="52" width="124" height="94" rx="8" fill="url(#pp1)" ${OL}/><path d="M80 52v94M18 98h124" stroke="#fff" stroke-width="8"/>${laco(80,52,1.3)}`],
+ ["Caixa pequenina",`<rect x="56" y="100" width="48" height="46" rx="6" fill="url(#pp2)" ${OL}/><path d="M80 100v46M56 122h48" stroke="#8DC63F" stroke-width="6"/>${laco(80,100,.8,'#8DC63F')}`],
+ ["Bicicleta",`<g stroke="url(#pp1)" stroke-width="13" stroke-linecap="round" fill="none"><circle cx="40" cy="116" r="24"/><circle cx="120" cy="116" r="24"/><path d="M40 116L68 76h36L120 116M68 76l14 40H40M104 76l-8-18M60 62h18"/></g><g stroke="#fff" stroke-width="2.5" fill="none"><circle cx="40" cy="116" r="31"/><circle cx="120" cy="116" r="31"/></g>${laco(96,56,.8)}`],
+ ["Boneco",`<g fill="url(#pp2)" ${OL}><circle cx="80" cy="48" r="20"/><path d="M60 72h40l22 18-8 10-14-10v20l12 34H90l-10-22-10 22H58l12-34v-20l-14 10-8-10z"/></g>${laco(80,28,.7,'#8DC63F')}`],
+ ["Rebuçado gigante",`<path d="M34 104L8 84v40zM126 104l26-20v40z" fill="#fff"/><rect x="32" y="80" width="96" height="48" rx="24" fill="url(#pp1)" ${OL}/><path d="M54 80v48M106 80v48" stroke="#fff" stroke-width="5"/>`],
+ ["Bola",`<circle cx="80" cy="102" r="46" fill="url(#pp2)" ${OL}/><path d="M34 102h92M80 56v92" stroke="#8DC63F" stroke-width="7"/>${laco(80,56,1,'#8DC63F')}`],
+ ["Coração",`<path d="M80 150C40 124 22 104 22 80a28 28 0 0 1 58-12a28 28 0 0 1 58 12c0 24-18 44-58 70z" fill="url(#pp1)" ${OL}/>${laco(80,66,1)}`],
+ ["Árvore embrulhada",`<path d="M80 18l50 112H30z" fill="url(#pp2)" ${OL}/><rect x="70" y="130" width="20" height="18" fill="#fff"/><path d="M48 100h64" stroke="#8DC63F" stroke-width="6"/>${laco(80,22,.8,'#8DC63F')}`]
+];
+let iEmb=0;
+function somPapel(){const a=SFX();if(!a)return;const t=a.currentTime,n=ruido(a,.25),f=a.createBiquadFilter(),g=a.createGain();f.type='highpass';f.frequency.value=2500;g.gain.setValueAtTime(.35,t);g.gain.exponentialRampToValueAtTime(.001,t+.22);n.connect(f).connect(g).connect(a.destination);n.start(t);const o=a.createOscillator(),k=a.createGain(),q=t+.12;o.type='sine';o.frequency.setValueAtTime(700,q);o.frequency.exponentialRampToValueAtTime(1400,q+.1);k.gain.setValueAtTime(.2,q);k.gain.exponentialRampToValueAtTime(.001,q+.18);o.connect(k).connect(a.destination);o.start(q);o.stop(q+.2)}
+function mostraEmb(anim){const [nome,svg]=EMBRULHOS[iEmb];const el=$('embSvg');el.innerHTML=PAPEL+svg;$('embNome').textContent=nome;if(anim){el.classList.remove('poc');void el.getBoundingClientRect();el.classList.add('poc')}}
+$('emb').addEventListener('click',()=>{iEmb=(iEmb+1)%EMBRULHOS.length;mostraEmb(true);somPapel()});
+
 let extraAtual='';
-function surpresa(x){
+function surpresa(x,treno){
  const b=$('surpresa');
  b.classList.toggle('on',x==='chamine'||x==='fogo'||x==='sexta'||x==='candidaturas');
  b.classList.remove('carrega');
  b.textContent=x==='chamine'?'Clica: quem está na chaminé?':x==='fogo'?'Clica para lançar fogo de artifício!':x==='sexta'?'Clica aqui para desbloquear':x==='candidaturas'?'Clica para receber candidaturas':'';
- $('treno').classList.toggle('on',x==='treno');
- const es=$('estrelas');es.classList.toggle('on',x==='treno');
- if(x==='treno'&&!es.innerHTML){let h='';for(let i=0;i<16;i++)h+=`<span style="left:${(Math.random()*96+2).toFixed(1)}%;top:${(Math.random()*88+4).toFixed(1)}%;animation-delay:-${(Math.random()*2.6).toFixed(1)}s">✦</span>`;es.innerHTML=h}
+ $('treno').classList.toggle('on',x==='treno'||!!treno);
+ const es=$('estrelas');es.classList.toggle('on',x==='treno'||!!treno);
+ if((x==='treno'||treno)&&!es.innerHTML){let h='';for(let i=0;i<16;i++)h+=`<span style="left:${(Math.random()*96+2).toFixed(1)}%;top:${(Math.random()*88+4).toFixed(1)}%;animation-delay:-${(Math.random()*2.6).toFixed(1)}s">✦</span>`;es.innerHTML=h}
  $('bisc').classList.toggle('on',x==='biscoito');
+ $('emb').classList.toggle('on',x==='embrulho');if(x==='embrulho'&&!$('embSvg').innerHTML)mostraEmb(false);
  if(x!=='biscoito'){$('boost').classList.remove('on');biscReset()}
  clearTimeout(tNotif);
  if(x==='notificacoes'){nAuto=0;tNotif=setTimeout(notifAuto,1500)}
