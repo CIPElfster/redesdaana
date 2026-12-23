@@ -195,11 +195,17 @@ body.pre .surpresa,body.pre .emb,body.pre .bisc{margin-bottom:56px}
 </style>
 <canvas id="fogo" aria-hidden="true"></canvas>
 <div class="estrelas" id="estrelas" aria-hidden="true"></div>
-<div class="treno" id="treno" aria-hidden="true"><svg viewBox="0 0 420 130">
+<div class="treno" id="treno" aria-hidden="true"><svg viewBox="0 -14 420 144">
  <g stroke="var(--verde)" stroke-width="2" fill="none"><path d="M118 42 Q200 30 262 46"/><path d="M118 44 Q240 50 352 40"/></g>
  <g fill="#fff">
-  <circle cx="104" cy="24" r="11"/><path fill="var(--verde)" d="M92 20 L117 17 L132 2 Q114 4 92 20z"/><circle cx="133" cy="3" r="4"/>
-  <path d="M84 52 Q86 34 104 34 Q122 34 124 52z"/>
+  <ellipse cx="100" cy="44" rx="28" ry="24" fill="#d62828"/>
+  <rect x="73" y="40" width="54" height="7" fill="#111"/><rect x="96" y="39" width="9" height="9" rx="1" fill="none" stroke="#e8c04a" stroke-width="2"/>
+  <path fill="#d62828" d="M118 30 Q134 30 140 40 L134 46 Q128 40 116 40z"/><circle cx="140" cy="43" r="6"/>
+  <circle cx="102" cy="14" r="11" fill="#f3c9a4"/>
+  <path d="M88 14 Q88 40 102 42 Q116 40 116 14 Q110 22 102 22 Q94 22 88 14z"/>
+  <path d="M102 19 Q96 16 92 20 Q97 24 102 21 Q107 24 112 20 Q108 16 102 19z"/>
+  <circle cx="98" cy="11" r="1.6" fill="#111"/><circle cx="106" cy="11" r="1.6" fill="#111"/><circle cx="102" cy="15" r="2.4" fill="#e98a7a"/>
+  <path fill="#d62828" d="M89 6 Q96 -12 120 -6 L124 4 Q112 0 116 8z"/><rect x="87" y="3" width="31" height="7" rx="3.5"/><circle cx="124" cy="4" r="5"/>
   <path fill="var(--verde)" d="M58 48 H156 L146 84 H84 Q58 84 58 48z"/>
   <path fill="none" stroke="#fff" stroke-width="4" stroke-linecap="round" d="M40 98 H158 Q178 98 178 84 M80 84 V98 M136 84 V98 M40 98 Q30 98 30 90"/>
  </g>
@@ -329,7 +335,7 @@ body.ceu .caixa{padding-top:clamp(70px,13vh,140px)}
    - {n} = dias que faltam para o Natal
    - FIXAS: frases para um dia concreto (ganham a tudo o resto)
      ex.: "2026-12-17": { t: "Hoje chovem candidaturas. *Olha as notificações.*", tema: "natal", extra: "notificacoes" },
- "2026-12-18": { t: "Hoje há *jantar de Natal*.", tema: "natal", ocasiao: "Jantar da equipa", elfo: "Assinado: o teu elfo pessoal." }
+ "2026-12-18": { t: "Hoje há *jantar de Natal*.", tema: "natal", ocasiao: "Jantar da equipa", elfo: "Assinado: o teu amigo secreto." }
    ===================================================================== */
 /* modo de edição desligado */
 const MODO_EDITOR = false;
@@ -343,7 +349,7 @@ const FIXAS = {
  "2026-12-16": { t: "O Pai Natal tem uma lista. *Tu tens um calendário editorial.*", tema: "natal" },
  "2026-12-17": { t: "Hoje chovem candidaturas. *Olha as notificações.*", tema: "natal", extra: "notificacoes" },
  "2026-12-18": { t: "Sexta-feira! *Clica no botão* e desbloqueia o fim de semana.", tema: "natal", extra: "sexta" },
- "2026-12-23": { t: "Já embrulhaste *todos os presentes*?", tema: "natal", icones: [], extra: "embrulho", treno: true, contagem: false, postit: true },
+ "2026-12-23": { elfo: "O teu amigo secreto deseja-te um feliz Natal.", t: "Já embrulhaste *todos os presentes*?", tema: "natal", icones: [], extra: "embrulho", treno: true, contagem: false, postit: true },
  "2026-12-28": { t: "Encontraste um bombom dourado na mesa? *Se gostaste, dá like.*", tema: "geral", extra: "telemovel", post: "bombom",
    likeMsg: "Like guardado! *O teu amigo secreto já sabe que acertou no doce.*", shareMsg: "Partilhar o bombom? *Isso sim é espírito de equipa.*" },
  "2027-01-01": { t: "Um excelente *2027*!", tema: "anonovo", extra: "fogo", ano: "2027", contagem: false, icones: [], particulas: false, sub: "Que seja um ano de muita saúde, amor e conquistas." },
@@ -451,11 +457,11 @@ const NATAL_SEMANA = [
 
 /* Assinaturas do elfo (aparecem raramente, por baixo da frase) */
 const ELFO = [
- "Assinado: o teu elfo pessoal.",
- "O teu elfo pessoal anda de olho no teu feed. E aprova.",
- "Recado do teu elfo pessoal: hoje vai correr bem."
+ "Assinado: o teu amigo secreto.",
+ "O teu amigo secreto anda de olho no teu feed. E aprova.",
+ "Recado do teu amigo secreto: hoje vai correr bem."
 ];
-const ELFO_NATAL = "O teu elfo pessoal deseja-te um feliz Natal.";
+const ELFO_NATAL = "O teu amigo secreto deseja-te um feliz Natal.";
 
 /* Surpresas (MM-DD): "treno" = trenó a voar, "chamine" = botão do Pai Natal, "fogo" = botão de fogo de artifício */
 const SURPRESAS = { "12-23":"treno", "12-24":"chamine", "12-25":"chamine", "12-31":"fogo", "01-01":"fogo" };
